@@ -24,6 +24,7 @@ const Button = ({
   href,
   icon: Icon,
   iconPosition = "end",
+  roll = false,
   className = "",
   children,
   ...rest
@@ -42,7 +43,15 @@ const Button = ({
       {Icon && iconPosition === "start" && (
         <Icon size={16} strokeWidth={1.75} aria-hidden="true" />
       )}
-      {children}
+      {roll ? (
+        // The label rolls up on hover and its copy takes its place.
+        <span className="ybz-roll">
+          <span>{children}</span>
+          <span aria-hidden="true">{children}</span>
+        </span>
+      ) : (
+        children
+      )}
       {Icon && iconPosition === "end" && (
         <Icon size={16} strokeWidth={1.75} aria-hidden="true" />
       )}
@@ -85,6 +94,8 @@ Button.propTypes = {
   href: PropTypes.string,
   icon: PropTypes.elementType,
   iconPosition: PropTypes.oneOf(["start", "end"]),
+  /** Roll the label on hover (the case study's buttons). */
+  roll: PropTypes.bool,
   className: PropTypes.string,
   children: PropTypes.node,
 };

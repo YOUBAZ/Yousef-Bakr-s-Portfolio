@@ -51,6 +51,11 @@ exception is the 3D mark on the site (`src/components/world`, BRAND.md section 5
 faces, which may turn between poses but always rests showing its front. Static
 assets use the flat mark.
 
+The Merge Y may also be a window onto a product's picture, at the close of a case
+study on the site (`src/components/casestudy`, BRAND.md section 5, "The Merge Y as a
+window"): upright, seam open, one colourway, no edge effects. It may grow until the
+picture fills the frame. It never stands in for the logo.
+
 ## Layout
 Spec sheet: a header strip with a 12-column grid ruler hanging from it (the full
 hairline grid on covers),

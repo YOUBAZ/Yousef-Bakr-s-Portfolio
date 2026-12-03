@@ -204,9 +204,12 @@ const World = () => {
 
     const collect = () => {
       collectFrame = 0;
-      // A page's chapters, then the footer, which ends the last of them.
+      // A page's chapters, then the footer, which ends the last of them
+      // (unless the page closes on its own picture: data-world-end="off").
       const inMain = [...document.querySelectorAll("#main [data-world]")];
-      const end = document.querySelector("footer[data-world]");
+      const end = document.querySelector('#main [data-world-end="off"]')
+        ? null
+        : document.querySelector("footer[data-world]");
       const elements = inMain.length > 0 && end ? [...inMain, end] : inMain;
       const before = elementsRef.current;
       const same =

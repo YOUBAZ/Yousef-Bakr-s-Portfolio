@@ -603,9 +603,9 @@ main{ counter-reset: ybz-section; }
    MOTION
    One entrance per page: the page header fades and rises 8px, and the route
    itself fades in over the persistent world. Content below it is already
-   there. Scroll moves three things and nothing else: the world's Merge Y (THE
-   WORLD), the globe of work (THE ORBIT) and the SafeStay model (THE SYSTEM
-   HERO). On the first visit the world plays an intro (THE INTRO). Under
+   there. Scroll moves four things and nothing else: the world's Merge Y (THE
+   WORLD), the globe of work (THE ORBIT), the SafeStay model (THE SYSTEM
+   HERO) and a case study (THE CASE STUDY), which also has its own entrance. On the first visit the world plays an intro (THE INTRO). Under
    prefers-reduced-motion there is no intro and nothing turns or flies.
    ========================================================================== */
 
@@ -1044,6 +1044,358 @@ main{
   .ybz-orbit__hint{ display: block; }
   .ybz-orbit__core,
   .ybz-orbit__arrival{ top: 54%; }
+}
+
+/* ==========================================================================
+   THE CASE STUDY
+   A full case study (components/casestudy). The motion follows one reference,
+   a single-product page, in the brand's own materials:
+
+   - the product's picture is pinned behind the opening, in greyscale under a
+     veil of the ground colour, and the copy scrolls over it
+   - the title settles into place; a hairline cue runs under it
+   - rows arrive once, from the left and the right, as they enter the frame
+   - the feature grid is hairline cells; a cell answers the pointer
+   - the other projects sit on one row that the page's scroll moves sideways,
+     under a slow line of type in the hairline tone
+   - at the close the Merge Y is a window onto the product, in colour, and
+     opens until the picture fills the frame (BRAND.md section 5)
+
+   motion.js adds data-live to the root when motion is allowed. Without it
+   every rule below is a flat page: nothing pinned, nothing hidden.
+   ========================================================================== */
+
+.ybz-cs{
+  position: relative;
+  /* How much of the ground covers the picture: at the title, and for reading. */
+  --ybz-veil-kv: .45;
+  --ybz-veil-read: .95;
+}
+[data-theme="dark"] .ybz-cs{ --ybz-veil-kv: .55; --ybz-veil-read: .965; }
+
+.ybz-cs__stage{ position: relative; overflow-x: clip; --d: 1; }
+.ybz-cs__stage > :not(.ybz-cs__backdrop){ position: relative; z-index: 1; }
+
+.ybz-cs__backdrop{ position: absolute; inset: 0; pointer-events: none; }
+.ybz-cs__backdrop-pin{
+  position: sticky; top: 4rem; height: calc(100svh - 4rem);
+  overflow: hidden; background: var(--ybz-ink);
+}
+.ybz-cs__backdrop-pin img{
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: top center;
+  /* A backdrop, not the subject: no third-party palette behind the copy. */
+  filter: grayscale(1);
+  animation: ybz-fade 2s ease-in-out .3s both;
+}
+[data-theme="dark"] .ybz-cs__backdrop-pin img{ filter: grayscale(1) brightness(.6); }
+.ybz-cs__veil{
+  position: absolute; inset: 0; background: var(--ybz-ink);
+  opacity: calc(var(--ybz-veil-kv) + (var(--ybz-veil-read) - var(--ybz-veil-kv)) * var(--d));
+}
+
+/* The opening. The picture shows through here, so nothing is set straight on
+   it: the title sits in line boxes, as Home's statement does, and the small
+   type on chips of the ground. The title stands in the lower left, clear of
+   whatever headline the product's own page carries. */
+.ybz-cs__kv{
+  display: flex; flex-direction: column;
+  min-height: calc(100svh - 4rem);
+  padding: 1.5rem var(--ybz-edge-x) 2rem;
+}
+/* From 768px the grid ruler (GridLines, 2rem) hangs between the header strip
+   and the page, so the opening is that much shorter to end at the fold. */
+@media (min-width: 768px){ .ybz-cs__kv{ min-height: calc(100svh - 6rem); } }
+.ybz-cs__back{
+  display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem;
+  padding: 0 .625rem; background: var(--ybz-ink);
+  font-size: .875rem; color: var(--ybz-bone);
+  text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px;
+  transition: text-decoration-color var(--ybz-dur-fast) var(--ybz-ease);
+}
+.ybz-cs__back:hover{ text-decoration-color: var(--ybz-signal); }
+.ybz-cs__kv-foot{
+  margin-top: auto;
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem;
+}
+.ybz-cs__kv-main{ min-width: 0; padding-bottom: .5rem; }
+.ybz-cs__role{
+  display: inline-block; padding: .25rem .625rem; background: var(--ybz-ink);
+  font-family: var(--ybz-mono); font-weight: 500; font-size: .8125rem;
+  line-height: 1.5; color: var(--ybz-bone);
+}
+@keyframes ybz-cs-settle { from { transform: scale(1.04); } }
+.ybz-cs__title{
+  margin-top: .75rem; max-width: 12em;
+  font-family: var(--ybz-display); font-weight: 600; letter-spacing: -0.01em;
+  font-size: clamp(2.75rem, 8.5vw, 7rem); line-height: 1.2;
+  text-wrap: balance;
+  transform-origin: left bottom;
+  animation: ybz-cs-settle 2s ease-out both, ybz-fade 1s ease-out both;
+}
+.ybz-cs__title > span{
+  /* Inline, so a title that wraps gets a box per line. */
+  padding: .02em .16em;
+  background: var(--ybz-bone); color: var(--ybz-ink);
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+@keyframes ybz-cs-cue { from { transform: translateY(-100%); } to { transform: translateY(200%); } }
+.ybz-cs__cue{
+  display: none; align-items: center; gap: .75rem; flex: none;
+  padding: .5rem .75rem .5rem .625rem; background: var(--ybz-ink);
+  font-family: var(--ybz-mono); font-size: .8125rem; color: var(--ybz-bone);
+  animation: ybz-fade 1.5s ease-out .5s both;
+}
+.ybz-cs__cue-line{
+  position: relative; width: 1px; height: 2.5rem; overflow: hidden;
+  background: var(--ybz-mid);
+}
+.ybz-cs__cue-line > span{
+  position: absolute; left: 0; top: 0; width: 100%; height: 50%;
+  background: var(--ybz-bone);
+  animation: ybz-cs-cue 2s ease-in-out infinite;
+}
+
+@media (min-width: 640px){ .ybz-cs__cue{ display: flex; } }
+
+/* What it is: the claim large, the brief small and set to the right. */
+.ybz-cs__intro{
+  display: grid; gap: 2.5rem;
+  padding: 14svh var(--ybz-edge-x) 5rem;
+}
+.ybz-cs__tagline{
+  max-width: 21em;
+  font-family: var(--ybz-display); font-weight: 600; letter-spacing: -0.01em;
+  font-size: clamp(1.625rem, 3.3vw, 2.75rem); line-height: 1.18;
+  color: var(--ybz-bone); text-wrap: balance;
+}
+.ybz-cs__aside{ max-width: 30rem; }
+.ybz-cs__facts{
+  display: grid; gap: 1.5rem; grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding-top: 1.5rem; border-top: 1px solid var(--ybz-edge);
+}
+@media (min-width: 1024px){
+  .ybz-cs__intro{ grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 1.5rem; row-gap: 4rem; }
+  .ybz-cs__tagline{ grid-column: 1 / span 10; }
+  .ybz-cs__aside{ grid-column: 8 / span 5; }
+  .ybz-cs__facts{ grid-column: 1 / -1; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* The figures, each in corner brackets. */
+.ybz-cs__numbers{ padding: 1rem var(--ybz-edge-x) 5rem; }
+.ybz-cs__tiles{
+  display: grid; gap: 1.5rem; margin-top: 2.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
+}
+.ybz-cs__tile{ position: relative; padding: 1.5rem 1.25rem; }
+.ybz-cs__corner{
+  position: absolute; width: .5rem; height: .5rem;
+  border: 0 solid var(--ybz-mid);
+}
+.ybz-cs__corner[data-corner="tl"]{ left: 0; top: 0; border-width: 1px 0 0 1px; }
+.ybz-cs__corner[data-corner="tr"]{ right: 0; top: 0; border-width: 1px 1px 0 0; }
+.ybz-cs__corner[data-corner="bl"]{ left: 0; bottom: 0; border-width: 0 0 1px 1px; }
+.ybz-cs__corner[data-corner="br"]{ right: 0; bottom: 0; border-width: 0 1px 1px 0; }
+
+/* The decisions: what each prevents on the left, the decision on the right. */
+.ybz-cs__points{ padding: 3rem var(--ybz-edge-x) 6rem; }
+.ybz-cs__point{
+  position: relative; display: grid; gap: 1.5rem; padding-block: 2.5rem;
+}
+.ybz-cs__point-count{
+  justify-self: end; transform-origin: right center;
+  font-family: var(--ybz-mono); font-size: .8125rem; color: var(--ybz-bone);
+  font-variant-numeric: tabular-nums;
+}
+.ybz-cs__point-frame{
+  overflow: hidden; border: 1px solid var(--ybz-edge); background: var(--ybz-ink);
+}
+.ybz-cs__point-inner{
+  position: relative; display: flex; flex-direction: column; justify-content: flex-end;
+  min-height: 13rem; height: 100%; padding: 1.5rem;
+}
+.ybz-cs__point-inner > div{ position: relative; max-width: 24rem; }
+.ybz-cs__point-num{
+  position: absolute; right: 1.25rem; top: .5rem;
+  font-family: var(--ybz-mono); font-weight: 500; line-height: 1;
+  font-size: clamp(4.5rem, 10vw, 8rem); color: var(--ybz-edge);
+  font-variant-numeric: tabular-nums;
+}
+@media (min-width: 1024px){
+  .ybz-cs__point{
+    grid-template-columns: 5fr 7fr; column-gap: 4rem; align-items: center;
+    padding-block: 4.5rem;
+  }
+  .ybz-cs__point-count{ grid-column: 1 / -1; }
+  .ybz-cs__point-frame{ aspect-ratio: 16 / 10; }
+  .ybz-cs__point-detail{ max-width: 34rem; }
+}
+
+/* Arrivals. Each row arrives once (data-in); --i staggers what is inside. */
+.ybz-cs[data-live] [data-reveal] :is(.ybz-cs__l, .ybz-cs__r, .ybz-cs__up, .ybz-cs__settle, .ybz-cs__pop){
+  transition:
+    opacity 1.2s var(--ybz-ease) calc(var(--i, 0) * 70ms),
+    transform 1.2s var(--ybz-ease) calc(var(--i, 0) * 70ms);
+}
+.ybz-cs[data-live] [data-reveal] .ybz-cs__r{ --i: 2; }
+.ybz-cs[data-live] [data-reveal]:not([data-in]) :is(.ybz-cs__l, .ybz-cs__r, .ybz-cs__up, .ybz-cs__settle, .ybz-cs__pop){ opacity: 0; }
+.ybz-cs[data-live] [data-reveal]:not([data-in]) .ybz-cs__l{ transform: translate3d(-40px, 0, 0); }
+.ybz-cs[data-live] [data-reveal]:not([data-in]) .ybz-cs__r{ transform: translate3d(40px, 0, 0); }
+.ybz-cs[data-live] [data-reveal]:not([data-in]) .ybz-cs__up{ transform: translate3d(0, 24px, 0); }
+.ybz-cs[data-live] [data-reveal]:not([data-in]) .ybz-cs__settle{ transform: scale(1.05); }
+.ybz-cs[data-live] [data-reveal]:not([data-in]) .ybz-cs__pop{ transform: scale(0); }
+
+/* The feature grid: hairline cells, a few large and then the rest. */
+.ybz-cs__features{
+  display: grid; grid-template-columns: minmax(0, 1fr);
+  border-top: 1px solid var(--ybz-edge); border-left: 1px solid var(--ybz-edge);
+}
+.ybz-cs__feature{
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  /* The top of a cell is the numeral's; the sentence never runs under it. */
+  min-height: 9rem; padding: 5rem 1.5rem 1.5rem;
+  border-right: 1px solid var(--ybz-edge); border-bottom: 1px solid var(--ybz-edge);
+  transition: background-color .3s;
+}
+.ybz-cs__feature > p{ position: relative; max-width: 26rem; }
+.ybz-cs__feature-num{
+  position: absolute; right: 1.25rem; top: .75rem;
+  font-family: var(--ybz-mono); font-weight: 500; font-size: 3.5rem; line-height: 1;
+  color: var(--ybz-edge); font-variant-numeric: tabular-nums;
+  transform-origin: right top;
+  transition: transform .6s cubic-bezier(.34, .03, .19, .99), color .3s;
+}
+@media (min-width: 640px){
+  .ybz-cs__features{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ybz-cs__feature{ min-height: 12rem; }
+}
+@media (min-width: 1024px){
+  .ybz-cs__features{ grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .ybz-cs__feature{ grid-column: span var(--span, 4); min-height: 14rem; }
+}
+@media (hover: hover) and (pointer: fine){
+  .ybz-cs__feature:hover{ background: var(--ybz-surface); }
+  .ybz-cs__feature:hover .ybz-cs__feature-num{ transform: scale(1.7); color: var(--ybz-mid); }
+}
+
+/* The other projects. Below 1024px, and without motion, the row scrolls by
+   hand. Pinned (data-pinned, set by motion.js), the page's scroll moves it. */
+.ybz-cs__more{ position: relative; border-top: 1px solid var(--ybz-edge); }
+.ybz-cs__pin{ position: relative; overflow: hidden; padding-block: 3rem 5rem; }
+.ybz-cs__more[data-pinned] .ybz-cs__pin{
+  position: sticky; top: 4rem; height: calc(100svh - 4rem);
+  display: flex; flex-direction: column; justify-content: center; padding-block: 0;
+}
+@keyframes ybz-cs-marquee { to { transform: translate3d(-50%, 0, 0); } }
+.ybz-cs__marquee{
+  overflow: hidden; white-space: nowrap; pointer-events: none;
+  font-family: var(--ybz-display); font-weight: 600; letter-spacing: -0.01em;
+  font-size: min(17vw, 20svh); line-height: 1; color: var(--ybz-edge);
+}
+.ybz-cs__marquee > div{
+  display: inline-flex; padding-bottom: .12em;
+  animation: ybz-cs-marquee 48s linear infinite;
+}
+.ybz-cs__marquee span{ padding-right: .4em; }
+.ybz-cs__more-head{ padding: 1.5rem var(--ybz-edge-x) 0; }
+.ybz-cs__trackwrap{ overflow-x: auto; scroll-snap-type: x proximity; }
+.ybz-cs__more[data-pinned] .ybz-cs__trackwrap{ overflow: visible; }
+.ybz-cs__track{
+  position: relative; display: flex; gap: 2.5rem; width: max-content;
+  padding: 2rem var(--ybz-edge-x) .5rem;
+  will-change: transform;
+}
+.ybz-cs__card{ width: clamp(17rem, 30vw, 27rem); scroll-snap-align: center; }
+/* Pinned, the row has to fit the frame's height as well as its width. */
+.ybz-cs__more[data-pinned] .ybz-cs__card{ width: clamp(15rem, min(30vw, 44svh), 27rem); }
+.ybz-cs__card > a{ display: block; }
+.ybz-cs__card-cover{
+  display: block; overflow: hidden; aspect-ratio: 16 / 10;
+  border: 1px solid var(--ybz-mid); background: var(--ybz-ink);
+}
+.ybz-cs__card-cover img{
+  width: 100%; height: 100%; object-fit: cover;
+  transition: transform .3s;
+}
+.ybz-cs__card-title{
+  text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px;
+  transition: text-decoration-color var(--ybz-dur-fast) var(--ybz-ease);
+}
+.ybz-cs__card-text{
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3;
+  overflow: hidden;
+}
+.ybz-cs__card > a:hover .ybz-cs__card-cover img{ transform: scale(1.04); }
+.ybz-cs__card > a:hover .ybz-cs__card-title{ text-decoration-color: var(--ybz-signal); }
+.ybz-cs__card--all{ width: auto; align-self: center; padding-inline: 1rem 2rem; }
+.ybz-cs__card--all > a{
+  display: inline-flex; align-items: center; gap: .75rem; min-height: 2.75rem;
+  color: var(--ybz-bone);
+}
+.ybz-cs__card--all .ybz-title{
+  text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px;
+  transition: text-decoration-color var(--ybz-dur-fast) var(--ybz-ease);
+}
+.ybz-cs__card--all > a:hover .ybz-title{ text-decoration-color: var(--ybz-signal); }
+
+/* The close. Flat: the copy beside a still window. Live: the frame is pinned
+   and the window opens until the picture fills it (motion.js). */
+.ybz-cs__close{ position: relative; border-top: 1px solid var(--ybz-edge); }
+.ybz-cs__closepin{
+  display: grid; gap: 3rem; align-items: center;
+  padding: 5rem var(--ybz-edge-x);
+}
+.ybz-cs__view{ justify-self: center; }
+.ybz-cs__window{ position: relative; width: 18rem; height: 18rem; }
+.ybz-cs__window img{
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: top center;
+}
+.ybz-cs__caption{ margin-top: .5rem; text-align: center; }
+@media (min-width: 1024px){
+  .ybz-cs__closepin{ grid-template-columns: 7fr 5fr; }
+}
+
+.ybz-cs[data-live] .ybz-cs__close{ height: calc(250svh - 4rem); }
+.ybz-cs[data-live] .ybz-cs__closepin{
+  position: sticky; top: 4rem; height: calc(100svh - 4rem);
+  display: block; padding: 0; overflow: hidden;
+}
+.ybz-cs[data-live] .ybz-cs__closecopy{
+  position: absolute; z-index: 1;
+  left: var(--ybz-edge-x); top: 2.5rem;
+  width: min(34rem, var(--ybz-page));
+  will-change: opacity, transform;
+}
+.ybz-cs[data-live] .ybz-cs__view{
+  position: absolute; inset: 0; z-index: 2; justify-self: stretch; pointer-events: none;
+}
+.ybz-cs[data-live] .ybz-cs__window{ position: absolute; inset: 0; width: auto; height: auto; will-change: clip-path; }
+.ybz-cs[data-live] .ybz-cs__caption{
+  position: absolute; left: var(--ybz-edge-x); bottom: 1.5rem; margin: 0;
+  padding: .375rem .75rem;
+  background: var(--ybz-ink); border: 1px solid var(--ybz-edge);
+  opacity: 0;
+}
+@media (min-width: 1024px){
+  .ybz-cs[data-live] .ybz-cs__closecopy{ top: 50%; translate: 0 -50%; }
+}
+
+/* A button whose label rolls: up and out, its copy up and in. */
+.ybz-roll{ position: relative; display: inline-block; overflow: hidden; }
+.ybz-roll > span{
+  display: block;
+  transition: transform .3s cubic-bezier(.25, .46, .45, .94);
+}
+.ybz-roll > span + span{ position: absolute; left: 0; top: 100%; }
+@media (hover: hover) and (pointer: fine){
+  .ybz-btn:hover .ybz-roll > span{ transform: translateY(-100%); }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .ybz-cs__cue-line > span,
+  .ybz-cs__marquee > div{ animation: none; }
 }
 
 /* ==========================================================================

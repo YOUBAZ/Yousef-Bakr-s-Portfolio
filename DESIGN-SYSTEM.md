@@ -41,7 +41,7 @@ does not exist, add it here first.
 | `GridLines` | The 12-column grid as a ruler of ticks hanging from the header strip. Rendered once, at the top of `<main>` in `App.jsx`; pages never draw grid lines themselves |
 | `ClosingCta` | The shared close. Sits straight on its raised band, never in a box |
 | `Card` | 4px radius, hairline edge. Paper on a plain section (an outline, not a beige block), `--ybz-raised` on a raised band. `interactive` steps the border to ink on hover. Use only where the content needs a container; an index (projects, posts) is hairline rows, not cards |
-| `Button` | `primary` (ink fill, the one per screen), `secondary`, `accent` (navbar only, ink outline). One height, 48px; `size="sm"` is 40px |
+| `Button` | `primary` (ink fill, the one per screen), `secondary`, `accent` (navbar only, ink outline). One height, 48px; `size="sm"` is 40px. `roll` rolls the label on hover (case studies only) |
 | `TextLink` | Inline ink link, underline turns signal on hover |
 | `StackLine` | A stack in mono, items spaced (no separators, so nothing hangs at a line end). Tags are never chips |
 | `Figure` | A metric: mono figure in ink over a short label |
@@ -50,6 +50,7 @@ does not exist, add it here first.
 | Intro | With `World`, once per visit, on Home: the page waits about 1.5s while the Y's construction drawing draws itself, the slogan is typed under it in mono and the mark fills in. Any scroll, tap or key ends it; a missing scene ends it after 3s. Not played under reduced motion |
 | Chapter ruler | With `World`: a tick per labelled chapter on the left edge from 1280px, the current one longer and (from 1440px) named. Each tick is a button |
 | `OrbitWorks` | Home's first two chapters on one pinned stage (`components/orbit`). The way in (110svh of scroll): the claim fades, the Y turns to the centre, a giant "Work" in the hairline tone crosses behind it, and the cards arrive from beyond the frame. The orbit (190svh): every project and post as a card on a globe in CSS 3D, 40 cards on five rings, each a real button, around the Y at its core; scroll turns it once, drag turns it by hand, a click or Enter brings a card forward and opens it, arrow keys step, Esc or scrolling on closes. Cards are the generated covers at 480px (`npm run thumbs:build`), opaque while they face the reader |
+| `CaseStudy` | The page for a full case study (`components/casestudy`; a project with a brief or headline figures). The product's screen, or its diagram, is pinned behind the opening in greyscale under a veil of the ground, and the copy scrolls over it. The title stands in line boxes in the lower left and settles into place; small type sits on chips of the ground, so nothing is set straight on the picture. Then the claim and brief, the figures in corner brackets, the decisions as rows that arrive from the left and the right, the features as a hairline grid whose cells answer the pointer, the Lighthouse run and the stack. The other projects sit on one row that the page's scroll moves sideways from 1024px (below that it scrolls by hand), under a slow line of type in the hairline tone. At the close the Merge Y is a window onto the product in full colour and opens until the picture fills the frame (BRAND.md section 5). The title is the one heading set above the type scale (up to 112px). Earlier builds keep the short page in `pages/ProjectDetail.jsx`. Without motion it is the same content in the same order, flat |
 | `SmoothScroll` | Lenis on the wheel, so the chapters read as one move. It smooths, it does not snap or redirect. Touch scrolling is native. Not mounted under reduced motion. Everything that scrolls by code goes through `utils/scroll.js` |
 | `DecisionRecord` | A decision as a spec-sheet record: a hairline-framed surface that follows the theme; its one signal mark is the status square. Facts only |
 | `Signet` | The Merge Y, drawn from `brand-kit/brand.json`. `mono` for the all-ink version |
@@ -111,13 +112,16 @@ does not exist, add it here first.
 - **Motion.** `--ybz-ease`; 150ms feedback, 420ms entrance. Transition colour,
   border, background, opacity, transform by name — never `transition-all`. No hover
   lift, no glow, no scale on hover, no scroll-linked motion, no loops. One entrance
-  per page, in `PageHeader`, and a 420ms opacity fade of the route. Three
+  per page, in `PageHeader`, and a 420ms opacity fade of the route. Four
   exceptions, where the motion is the content: `World` (the intro, and the Merge
   Y following the chapters), `OrbitWorks` (the way in, and the globe turning
-  with scroll and drifting) and `SystemHero` (its camera follows scroll and its
-  requests loop). None of them snaps or redirects the scroll. Under
+  with scroll and drifting), `SystemHero` (its camera follows scroll and its
+  requests loop) and `CaseStudy` (its own entrance, rows that arrive once, a
+  strip and a window that follow scroll, a scroll cue and a line of type that
+  loop, and a hover that scales a numeral and rolls a button label). None of them snaps or redirects the scroll. Under
   `prefers-reduced-motion` there is no intro and nothing turns or flies: the Y
-  jumps between front-facing stills and the stage cross-fades.
+  jumps between front-facing stills, the stage cross-fades, and a case study is
+  laid out flat with a still window.
 - **Images.** Third-party screenshots sit in `ybz-frame` at a fixed aspect ratio.
 - **Copy.** Peer voice, sentence case, no exclamation marks, no emoji, no unsourced
   claims, no age-led framing.

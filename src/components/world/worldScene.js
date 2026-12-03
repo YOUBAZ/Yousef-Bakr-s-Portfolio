@@ -127,6 +127,8 @@ const POSES = {
     },
     system: AWAY,
     proof: AWAY,
+    // A page that carries its own picture: the lattice stays, the mark goes.
+    quiet: { ...HIDDEN, grid: 0.45 },
     // High in the viewport: the footer rises under it at the end of the page.
     outro: {
       ...MARK,
@@ -185,6 +187,8 @@ const POSES = {
     },
     system: AWAY,
     proof: AWAY,
+    // A page that carries its own picture: the lattice stays, the mark goes.
+    quiet: { ...HIDDEN, grid: 0.45 },
     outro: {
       ...MARK,
       x: 0,
