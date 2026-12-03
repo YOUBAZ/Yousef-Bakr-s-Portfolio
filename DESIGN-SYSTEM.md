@@ -51,6 +51,9 @@ does not exist, add it here first.
 | Chapter ruler | With `World`: a tick per labelled chapter on the left edge from 1280px, the current one longer and (from 1440px) named. Each tick is a button |
 | `OrbitWorks` | Home's first two chapters on one pinned stage (`components/orbit`). The way in (110svh of scroll): the claim fades, the Y turns to the centre, a giant "Work" in the hairline tone crosses behind it, and the cards arrive from beyond the frame. The orbit (190svh): every project and post as a card on a globe in CSS 3D, 40 cards on five rings, each a real button, around the Y at its core; scroll turns it once, drag turns it by hand, a click or Enter brings a card forward and opens it, arrow keys step, Esc or scrolling on closes. Cards are the generated covers at 480px (`npm run thumbs:build`), opaque while they face the reader |
 | `CaseStudy` | The page for a full case study (`components/casestudy`; a project with a brief or headline figures). The product's screen, or its diagram, is pinned behind the opening in greyscale under a veil of the ground, and the copy scrolls over it. The title stands in line boxes in the lower left and settles into place; small type sits on chips of the ground, so nothing is set straight on the picture. Then the claim and brief, the figures in corner brackets, the decisions as rows that arrive from the left and the right, the features as a hairline grid whose cells answer the pointer, the Lighthouse run and the stack. The other projects sit on one row that the page's scroll moves sideways from 1024px (below that it scrolls by hand), under a slow line of type in the hairline tone. At the close the Merge Y is a window onto the product in full colour and opens until the picture fills the frame (BRAND.md section 5). The title is the one heading set above the type scale (up to 112px). Earlier builds keep the short page in `pages/ProjectDetail.jsx`. Without motion it is the same content in the same order, flat |
+| `StatementStage` | A page's opening as a stage (`components/stage`), used on Projects. The section's name is a large word drawn by its outline in the muted tone, each letter's stroke running round it once; the page's claim (the h1) is set line by line, each line rising 8px as an ink box sweeps in behind it from the left; a short paragraph fades in after them. From 1280px the world's Merge Y stands in the middle (pose `vision`) and the stage is pinned for 70svh, then the copy fades and the Y turns away (pose `leave`). The entrance is time-based and plays once on load; scroll only drives the exit. Below 1280px it is a page header. Under reduced motion nothing is pinned or fades |
+| `ProjectSlides` | The projects as a slideshow (`components/stage`), used on Projects: one project to a screen on a pinned stage. Each slide is a board standing at an angle on the left, a slab in flat palette faces with the product's screen, its diagram or its cover on it, and the copy on the right: count, role and status, title, headline marker, claim, figures, stack and links. Scroll changes the slide: the board on stage turns away to the left as the next swings in from the right, the title rises out of its line and the copy follows a line at a time; each board leans a little with the scroll. With a wheel or trackpad the page is carried from one slide to the next, so one push is one project; under a finger it scrolls freely and the nearer slide is on stage. The arrows and the rail move the page to a slide, the rail's current segment is the signal marker, and a slide that takes keyboard focus is brought onto the stage. Below 1024px the board stands above the copy. Under reduced motion, or in a viewport too short to hold a slide, it is a flat list: picture, then copy, one project under the other |
+| About page | `pages/About.jsx`, in the order of one reference (a studio's About page). The page's name rises a letter at a time over the headline marker. The position, the copy, the stack line and the portrait sit in the right two thirds; the left third holds the title and a mono margin note. Experience is a table of hairline rows (period and organisation, then role, detail and source) over a photograph set in grey under a veil of the ground, with leadership and volunteering behind a disclosure. How I work uses the same rows. Trusted by is two lines of square logo tiles drifting opposite ways at 40px a second; the tiles are light in both themes, a mark that brings its own ground fills its tile, the pointer or the Pause button stops them, and a screen reader gets the four names as a list. The gallery is a two-column mosaic (a wide picture, pairs, a tall one beside two) in grey; a picture rises 50px as it enters and takes its colour under the pointer. Blocks and rows rise once as they enter the viewport. Under reduced motion nothing is hidden or moves and the logos stand in one row |
 | `SmoothScroll` | Lenis on the wheel, so the chapters read as one move. It smooths, it does not snap or redirect. Touch scrolling is native. Not mounted under reduced motion. Everything that scrolls by code goes through `utils/scroll.js` |
 | `DecisionRecord` | A decision as a spec-sheet record: a hairline-framed surface that follows the theme; its one signal mark is the status square. Facts only |
 | `Signet` | The Merge Y, drawn from `brand-kit/brand.json`. `mono` for the all-ink version |
@@ -112,16 +115,25 @@ does not exist, add it here first.
 - **Motion.** `--ybz-ease`; 150ms feedback, 420ms entrance. Transition colour,
   border, background, opacity, transform by name — never `transition-all`. No hover
   lift, no glow, no scale on hover, no scroll-linked motion, no loops. One entrance
-  per page, in `PageHeader`, and a 420ms opacity fade of the route. Four
+  per page, in `PageHeader`, and a 420ms opacity fade of the route. Seven
   exceptions, where the motion is the content: `World` (the intro, and the Merge
   Y following the chapters), `OrbitWorks` (the way in, and the globe turning
   with scroll and drifting), `SystemHero` (its camera follows scroll and its
-  requests loop) and `CaseStudy` (its own entrance, rows that arrive once, a
+  requests loop), `CaseStudy` (its own entrance, rows that arrive once, a
   strip and a window that follow scroll, a scroll cue and a line of type that
-  loop, and a hover that scales a numeral and rolls a button label). None of them snaps or redirects the scroll. Under
+  loop, and a hover that scales a numeral and rolls a button label),
+  `StatementStage` (a word drawn by its outline, lines swept in, a pinned
+  opening that fades with scroll), `ProjectSlides` (boards that turn with
+  the scroll and copy that arrives a line at a time) and the About page (a
+  title that rises by the letter, blocks that rise once, two lines of logos
+  that loop with a pause control, and a photograph that takes its colour
+  under the pointer). Only `ProjectSlides`
+  redirects the scroll, and only for a wheel or trackpad: it carries the page
+  to the next slide, and leaves a jump (the End key, a dragged scrollbar)
+  alone. Under
   `prefers-reduced-motion` there is no intro and nothing turns or flies: the Y
-  jumps between front-facing stills, the stage cross-fades, and a case study is
-  laid out flat with a still window.
+  jumps between front-facing stills, the stage cross-fades, a case study is
+  laid out flat with a still window, and the slideshow is a flat list.
 - **Images.** Third-party screenshots sit in `ybz-frame` at a fixed aspect ratio.
 - **Copy.** Peer voice, sentence case, no exclamation marks, no emoji, no unsourced
   claims, no age-led framing.
