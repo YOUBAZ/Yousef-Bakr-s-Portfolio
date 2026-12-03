@@ -11,7 +11,7 @@ BRAND.md wins and this file is wrong.
 | Product | A software engineer's record of shipped systems and the decisions inside them, for hiring managers, tech leads and founders |
 | Character | Exact, unhurried, evidentiary |
 | World | The engineering spec sheet and the decision record. Ink on paper, one signal colour |
-| Moments | The Home hero on the visible grid, with the decision record. The proof figures. Nothing else gets colour |
+| Moments | The intro on the first visit (the Merge Y draws itself, the slogan is typed under it). The Home walk: one world behind the page, in which the 3D Merge Y moves from chapter to chapter (beside the claim, turning to the core of the globe of work while a giant "Work" passes behind it, beside the one-liner and the slogan, away for the model of one shipped system, back at the close). The proof figures. Other pages get the lattice and the 3D mark, small, in the page header; nothing else gets colour or motion |
 | Signature | The Merge Y, the header strip and its 12-column grid ruler, numbered section strips, one signal marker under each page title, one key-figure rule per page |
 
 ## Layers
@@ -45,7 +45,13 @@ does not exist, add it here first.
 | `TextLink` | Inline ink link, underline turns signal on hover |
 | `StackLine` | A stack in mono, items spaced (no separators, so nothing hangs at a line end). Tags are never chips |
 | `Figure` | A metric: mono figure in ink over a short label |
-| `DecisionRecord` | The Home hero object. A hairline-framed surface that follows the theme; its one signal mark is the status square. Facts only |
+| `SystemHero` | Home's system chapter (`components/hero`). A three.js model of one shipped system, drawn as a technical illustration in palette tokens: ink hairlines, hidden lines removed, signal only on the requests moving through it. It is pinned under the header strip while the copy scrolls past; scroll position moves the camera, one stop per published decision. The copy is flow content and is complete without the model. Below 1280px the model is a band above the copy. No WebGL shows the case study's diagram; reduced motion shows each stop as a still. Draws only parts published on the case study |
+| `World` | The persistent layer behind every page (`components/world`): one fixed WebGL canvas that outlives route changes, with the 3D Merge Y (BRAND.md section 5) and a lattice of crosshairs. A page declares chapters with `data-world="<pose>"` on its sections, `data-chapter="<label>"` for the chapter ruler and `data-world-span` for a longer move; the Y eases from pose to pose as chapters pass, and turns once on its way into the work. Poses are in `worldScene.js`: side by side with the copy from 1280px, above it below. Pages without chapters get the lattice and, from 1280px, the mark in the right of the page header, which leaves with the header. Colours are read from the tokens. Decoration: `aria-hidden`, no pointer events, absent without WebGL |
+| Intro | With `World`, once per visit, on Home: the page waits about 1.5s while the Y's construction drawing draws itself, the slogan is typed under it in mono and the mark fills in. Any scroll, tap or key ends it; a missing scene ends it after 3s. Not played under reduced motion |
+| Chapter ruler | With `World`: a tick per labelled chapter on the left edge from 1280px, the current one longer and (from 1440px) named. Each tick is a button |
+| `OrbitWorks` | Home's first two chapters on one pinned stage (`components/orbit`). The way in (110svh of scroll): the claim fades, the Y turns to the centre, a giant "Work" in the hairline tone crosses behind it, and the cards arrive from beyond the frame. The orbit (190svh): every project and post as a card on a globe in CSS 3D, 40 cards on five rings, each a real button, around the Y at its core; scroll turns it once, drag turns it by hand, a click or Enter brings a card forward and opens it, arrow keys step, Esc or scrolling on closes. Cards are the generated covers at 480px (`npm run thumbs:build`), opaque while they face the reader |
+| `SmoothScroll` | Lenis on the wheel, so the chapters read as one move. It smooths, it does not snap or redirect. Touch scrolling is native. Not mounted under reduced motion. Everything that scrolls by code goes through `utils/scroll.js` |
+| `DecisionRecord` | A decision as a spec-sheet record: a hairline-framed surface that follows the theme; its one signal mark is the status square. Facts only |
 | `Signet` | The Merge Y, drawn from `brand-kit/brand.json`. `mono` for the all-ink version |
 | `CoverImage` | A generated blog or project cover in the active theme: an article's banner and the social image. Never in an index beside text that repeats it. Put it in `ybz-frame ybz-frame--cover`. Regenerate with `brand-kit/tools/build_covers.py` |
 | `Wordmark` | Merge Y + name + descriptor: the primary logo |
@@ -105,7 +111,13 @@ does not exist, add it here first.
 - **Motion.** `--ybz-ease`; 150ms feedback, 420ms entrance. Transition colour,
   border, background, opacity, transform by name — never `transition-all`. No hover
   lift, no glow, no scale on hover, no scroll-linked motion, no loops. One entrance
-  per page, in `PageHeader`.
+  per page, in `PageHeader`, and a 420ms opacity fade of the route. Three
+  exceptions, where the motion is the content: `World` (the intro, and the Merge
+  Y following the chapters), `OrbitWorks` (the way in, and the globe turning
+  with scroll and drifting) and `SystemHero` (its camera follows scroll and its
+  requests loop). None of them snaps or redirects the scroll. Under
+  `prefers-reduced-motion` there is no intro and nothing turns or flies: the Y
+  jumps between front-facing stills and the stage cross-fades.
 - **Images.** Third-party screenshots sit in `ybz-frame` at a fixed aspect ratio.
 - **Copy.** Peer voice, sentence case, no exclamation marks, no emoji, no unsourced
   claims, no age-led framing.

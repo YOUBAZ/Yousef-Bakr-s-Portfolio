@@ -45,6 +45,12 @@ The primary logo is the Merge Y beside the wordmark. The Merge Y alone is the sy
 into `brand-kit/01_logo/` to `07_stationery/`; never hand-edit them. On the site, `Signet` draws
 the Merge Y from `brand.json`.
 
+The flat Merge Y is never rotated, mirrored, outlined or given effects. The one
+exception is the 3D mark on the site (`src/components/world`, BRAND.md section 5,
+"The Merge Y in 3D"): the same glyph extruded by its stroke width, in flat palette
+faces, which may turn between poses but always rests showing its front. Static
+assets use the flat mark.
+
 ## Layout
 Spec sheet: a header strip with a 12-column grid ruler hanging from it (the full
 hairline grid on covers),

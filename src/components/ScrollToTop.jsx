@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { ArrowUp } from "lucide-react";
+import { scrollToY } from "../utils/scroll";
 
 const ScrollToTop = () => {
   const { pathname } = useLocation();
@@ -8,7 +9,7 @@ const ScrollToTop = () => {
 
   // Every route starts at the top.
   useLayoutEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+    scrollToY(0, { immediate: true });
   }, [pathname]);
 
   useEffect(() => {
@@ -22,7 +23,7 @@ const ScrollToTop = () => {
   return (
     <button
       type="button"
-      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+      onClick={() => scrollToY(0)}
       className="fixed bottom-6 right-6 z-40 flex h-10 w-10 items-center justify-center border border-edge bg-card text-slate-body transition-colors duration-150 hover:border-hairline hover:text-bone"
       style={{ borderRadius: "var(--ybz-r-sm)" }}
       aria-label="Back to top"

@@ -28,7 +28,10 @@ const Footer = () => {
   const onContact = pathname === "/contact";
 
   return (
-    <footer className="border-t border-hairline bg-ink text-slate-body">
+    <footer
+      data-world="end"
+      className="relative z-10 border-t border-hairline bg-ink text-slate-body"
+    >
       <div className="px-6 py-16 sm:px-10 lg:px-16">
         <div className="mx-auto max-w-6xl space-y-12">
           {/* Page grid: identity in columns 1–6, then 7–9 and 10–12. */}

@@ -601,8 +601,12 @@ main{ counter-reset: ybz-section; }
 
 /* ==========================================================================
    MOTION
-   One entrance per page: the page header fades and rises 8px. Content below
-   it is already there. Nothing animates on scroll.
+   One entrance per page: the page header fades and rises 8px, and the route
+   itself fades in over the persistent world. Content below it is already
+   there. Scroll moves three things and nothing else: the world's Merge Y (THE
+   WORLD), the globe of work (THE ORBIT) and the SafeStay model (THE SYSTEM
+   HERO). On the first visit the world plays an intro (THE INTRO). Under
+   prefers-reduced-motion there is no intro and nothing turns or flies.
    ========================================================================== */
 
 @keyframes ybz-fade-up {
@@ -619,3 +623,455 @@ main{ counter-reset: ybz-section; }
   *{ animation-duration:.01ms !important; transition-duration:.01ms !important; }
   html{ scroll-behavior: auto; }
 }
+
+/* ==========================================================================
+   THE SYSTEM HERO
+   Home only. A three.js model of one shipped system (components/hero), pinned
+   under the header strip while the copy scrolls past it. Scroll position moves
+   the camera from the overview to one stop per decision.
+
+   Below 1280px the model is a band under the header and the copy scrolls
+   beneath it. From 1280px (the page measure plus its gutters) the model fills
+   the viewport, framed in columns 7–12, and the copy passes over the empty
+   paper in columns 1–5. SystemHero.jsx reads the same breakpoint.
+
+   The copy is flow content. It is complete with no model at all, which is
+   what data-mode="static" (no WebGL) shows.
+   ========================================================================== */
+
+.ybz-hero{
+  position: relative;
+  /* The page container: the gutter, and the 72rem measure centred in it. */
+  --ybz-hero-gutter: 1.5rem;
+  --ybz-hero-page: min(100% - 2 * var(--ybz-hero-gutter), 72rem);
+  --ybz-hero-edge: calc((100% - var(--ybz-hero-page)) / 2);
+  --ybz-hero-band: clamp(15rem, 40svh, 24rem);
+}
+@media (min-width: 640px){ .ybz-hero{ --ybz-hero-gutter: 2.5rem; } }
+@media (min-width: 768px){ .ybz-hero{ --ybz-hero-band: clamp(18rem, 46svh, 30rem); } }
+@media (min-width: 1024px){ .ybz-hero{ --ybz-hero-gutter: 4rem; } }
+
+.ybz-hero__stage{
+  position: sticky; top: 4rem; z-index: 5;
+  height: var(--ybz-hero-band);
+  overflow: hidden;
+  background: var(--ybz-ink);
+  border-bottom: 1px solid var(--ybz-edge);
+}
+
+/* The box the model is framed in. The scene reads its position. */
+.ybz-hero__frame{
+  position: absolute; inset: 0; pointer-events: none;
+  padding: 3.25rem var(--ybz-hero-edge) 3.5rem;
+}
+.ybz-hero__anchor{ height: 100%; }
+
+.ybz-hero__model,
+.ybz-hero__canvas{ position: absolute; inset: 0; }
+.ybz-hero__canvas{
+  display: block; width: 100%; height: 100%;
+  touch-action: pan-y; cursor: grab;
+  opacity: 0; transition: opacity 600ms var(--ybz-ease);
+}
+.ybz-hero__canvas[data-dragging]{ cursor: grabbing; }
+.ybz-hero[data-mode="ready"] .ybz-hero__canvas{ opacity: 1; }
+
+/* Callouts: mono role, the part's name, a hairline leader to the model. */
+.ybz-hero__label{
+  position: absolute; left: 0; top: 0; margin: 0;
+  display: flex; flex-direction: column;
+  white-space: nowrap; pointer-events: none;
+  opacity: 0; visibility: hidden;
+  line-height: 1.3;
+}
+.ybz-hero__label::before{
+  content: ""; position: absolute; background: var(--ybz-mid);
+}
+.ybz-hero__label[data-side="right"]{ translate: 0 -50%; padding-left: 1.75rem; }
+.ybz-hero__label[data-side="right"]::before{
+  left: .375rem; top: 50%; width: 1rem; height: 1px;
+}
+.ybz-hero__label[data-side="up"]{ translate: -50% -100%; padding-bottom: 1.5rem; align-items: center; }
+.ybz-hero__label[data-side="up"]::before{
+  left: 50%; bottom: .25rem; width: 1px; height: 1rem;
+}
+/* Each line knocks the drawing out behind it, as a callout on a plate does,
+   so a callout stays legible where it has to cross the model. */
+.ybz-hero__label-role,
+.ybz-hero__label-name{
+  align-self: flex-start; padding: 0 .25rem; background: var(--ybz-ink);
+}
+.ybz-hero__label[data-side="up"] > span{ align-self: center; }
+.ybz-hero__label-role{
+  font-family: var(--ybz-mono); font-size: .8125rem; color: var(--ybz-muted);
+}
+.ybz-hero__label-name{
+  font-size: .8125rem; font-weight: 500; color: var(--ybz-bone);
+}
+
+/* The index of stops: on the band's bottom edge when narrow, and the
+   figure's own header strip, above the model, when wide. */
+.ybz-hero__strip{
+  position: absolute; left: 0; right: 0; bottom: 0;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 0 var(--ybz-hero-edge);
+  /* Solid, so a close-up that runs past the band ends at a clean edge. */
+  background: var(--ybz-ink); border-top: 1px solid var(--ybz-edge);
+}
+.ybz-hero__index{ display: flex; }
+.ybz-hero__stop{
+  display: inline-flex; align-items: center; gap: .5rem;
+  min-width: 2.75rem; min-height: 2.75rem; padding: 0 .75rem 0 0;
+  font-family: var(--ybz-mono); font-size: .8125rem; font-variant-numeric: tabular-nums;
+  color: var(--ybz-muted); cursor: pointer;
+  transition: color var(--ybz-dur-fast) var(--ybz-ease);
+}
+.ybz-hero__stop:hover{ color: var(--ybz-bone); }
+.ybz-hero__stop[aria-current="step"]{ color: var(--ybz-bone); font-weight: 500; }
+.ybz-hero__stop-name{ display: none; }
+.ybz-hero__stop[aria-current="step"] .ybz-hero__stop-name{ display: inline; }
+/* The figure's caption, under the strip's hairline at its right end. */
+.ybz-hero__note{
+  display: none; white-space: nowrap;
+  position: absolute; right: 0; top: 100%; margin-top: .625rem;
+  font-family: var(--ybz-mono); font-size: .8125rem; color: var(--ybz-muted);
+}
+
+/* The copy. */
+.ybz-hero__steps{ position: relative; }
+.ybz-hero__step{
+  display: flex; flex-direction: column; justify-content: center;
+  min-height: calc(100svh - 4rem - var(--ybz-hero-band));
+  padding: 3rem var(--ybz-hero-edge);
+}
+.ybz-hero__step--intro{ min-height: 0; padding-top: 2rem; }
+.ybz-hero__step + .ybz-hero__step{ border-top: 1px solid var(--ybz-edge); }
+.ybz-hero__result{
+  display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: .75rem;
+  margin-top: 1.5rem; padding-top: 1rem;
+  border-top: 1px solid var(--ybz-mid);
+}
+.ybz-hero__result dd{ color: var(--ybz-bone); font-weight: 500; }
+
+.ybz-hero__fallback{ padding: 0 var(--ybz-hero-edge) 2rem; }
+/* The generated diagram has a cover's margins; crop to the drawing. */
+.ybz-hero__fallback img{
+  width: 100%; aspect-ratio: 5 / 2; object-fit: cover;
+  border: 1px solid var(--ybz-edge);
+}
+.ybz-hero[data-mode="static"] .ybz-hero__stage{ display: none; }
+.ybz-hero[data-mode="static"] .ybz-hero__step{ min-height: 0; }
+
+@media (min-width: 1280px){
+  .ybz-hero{ --ybz-hero-band: calc(100svh - 4rem); }
+
+  .ybz-hero__stage{
+    z-index: 0; background: transparent; border-bottom: 0;
+  }
+  .ybz-hero__frame{ padding-top: 8.5rem; padding-bottom: 3.5rem; }
+  /* Columns 7–12 of the page grid. */
+  .ybz-hero__anchor{ margin-left: calc(50% + 3rem); }
+
+  .ybz-hero__strip{
+    left: calc(var(--ybz-hero-edge) + var(--ybz-hero-page) / 2 + 12px);
+    right: var(--ybz-hero-edge);
+    top: 3rem; bottom: auto; padding: 0;
+    background: transparent;
+    border-top: 0; border-bottom: 1px solid var(--ybz-edge);
+  }
+  .ybz-hero__stop{ min-width: 0; padding-right: 1rem; }
+  .ybz-hero__stop-name{ display: inline; }
+  .ybz-hero__note{ display: block; }
+
+
+  /* The copy passes over the stage. Only the copy itself takes the pointer,
+     so the model underneath can still be dragged. */
+  .ybz-hero__steps{
+    z-index: 1; pointer-events: none;
+    margin-top: calc(-1 * var(--ybz-hero-band));
+  }
+  .ybz-hero__step{ min-height: var(--ybz-hero-band); padding-block: 5rem; }
+  .ybz-hero__step--intro{ min-height: var(--ybz-hero-band); padding-top: 4.5rem; }
+  .ybz-hero__step + .ybz-hero__step{ border-top: 0; }
+  .ybz-hero__copy{
+    pointer-events: auto;
+    max-width: calc(var(--ybz-hero-page) * 5 / 12 - 14px);
+  }
+  /* The intro is full width, so it passes the pointer through too; its two
+     blocks carry their own measure and take it back. */
+  .ybz-hero__copy--intro{ max-width: none; pointer-events: none; }
+  .ybz-hero__copy--intro > *{ pointer-events: auto; }
+
+  .ybz-hero[data-mode="static"] .ybz-hero__steps{ margin-top: 0; pointer-events: auto; }
+  .ybz-hero[data-mode="static"] .ybz-hero__step{ padding-block: 3rem; }
+}
+
+/* ==========================================================================
+   THE WORLD
+   One WebGL canvas, fixed behind every page (components/world). It carries
+   the Merge Y, which moves to a pose per chapter, and a lattice of crosshairs.
+   Decoration: no pointer events, hidden from assistive tech.
+   ========================================================================== */
+
+main{
+  /* The page container, for full-bleed chapters: the gutter, the 72rem
+     measure, and the space either side of it. */
+  --ybz-gutter: 1.5rem;
+  --ybz-page: min(100% - 2 * var(--ybz-gutter), 72rem);
+  --ybz-edge-x: calc((100% - var(--ybz-page)) / 2);
+}
+@media (min-width: 640px){ main{ --ybz-gutter: 2.5rem; } }
+@media (min-width: 1024px){ main{ --ybz-gutter: 4rem; } }
+
+.ybz-world{
+  position: fixed; inset: 0; z-index: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+}
+
+@keyframes ybz-fade { from { opacity: 0; } to { opacity: 1; } }
+.ybz-route{ animation: ybz-fade var(--ybz-dur-enter) var(--ybz-ease) both; }
+
+/* The chapter ruler, on the left edge: a tick per chapter, the current one
+   longer and named. */
+.ybz-ruler{ display: none; }
+@media (min-width: 1280px){
+  .ybz-ruler{
+    position: fixed; left: 1.25rem; top: 50%; translate: 0 -50%; z-index: 20;
+    display: flex; flex-direction: column;
+  }
+}
+.ybz-ruler__stop{
+  display: flex; align-items: center; gap: .625rem; height: 1.75rem;
+  font-family: var(--ybz-mono); font-size: .8125rem; color: var(--ybz-muted);
+  cursor: pointer;
+}
+.ybz-ruler__tick{
+  width: .75rem; height: 1px; background: var(--ybz-mid);
+  transition: width var(--ybz-dur-enter) var(--ybz-ease), background-color var(--ybz-dur-fast) var(--ybz-ease);
+}
+.ybz-ruler__stop[aria-current="step"]{ color: var(--ybz-bone); }
+.ybz-ruler__stop[aria-current="step"] .ybz-ruler__tick,
+.ybz-ruler__stop:hover .ybz-ruler__tick{ width: 1.5rem; background: var(--ybz-bone); }
+.ybz-ruler__label{ display: none; }
+@media (min-width: 1440px){
+  .ybz-ruler__label{
+    display: inline; opacity: 0;
+    transition: opacity var(--ybz-dur-fast) var(--ybz-ease);
+  }
+  .ybz-ruler__stop[aria-current="step"] .ybz-ruler__label,
+  .ybz-ruler__stop:hover .ybz-ruler__label,
+  .ybz-ruler__stop:focus-visible .ybz-ruler__label{ opacity: 1; }
+}
+
+/* ==========================================================================
+   HOME CHAPTERS
+   Full-viewport sections the world moves through. The copy keeps to the left
+   columns from 1280px, where the Merge Y stands to its right; below that the
+   Y stands above the copy.
+   ========================================================================== */
+
+.ybz-chapter{
+  position: relative;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 3rem var(--ybz-edge-x);
+}
+/* Below 1280px the copy starts under the Y, which stands in the top of the
+   viewport. */
+.ybz-chapter{ min-height: 100svh; padding-top: 46svh; justify-content: flex-start; }
+.ybz-chapter--close{ min-height: 90svh; }
+.ybz-chapter__copy{ max-width: 40rem; }
+
+@media (min-width: 1280px){
+  .ybz-chapter{ padding-top: 3rem; justify-content: center; }
+  .ybz-chapter--close{ min-height: 80svh; }
+}
+
+/* A statement set line by line on ink, as a redaction bar reversed: the one
+   place a heading is boxed. */
+.ybz-statement{
+  font-family: var(--ybz-display); font-weight: 600; letter-spacing: -0.01em;
+  font-size: 1.625rem; line-height: 1.55; text-wrap: pretty;
+}
+.ybz-statement > span{
+  /* Inline, so a line that wraps gets a box per row. */
+  padding: .08em .3em;
+  background: var(--ybz-bone); color: var(--ybz-ink);
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+@media (min-width: 640px){ .ybz-statement{ font-size: 2rem; } }
+@media (min-width: 1280px){ .ybz-statement{ font-size: 2.5rem; line-height: 1.45; } }
+
+/* ==========================================================================
+   THE ORBIT
+   The way into the site and the work in orbit (components/orbit): one stage,
+   pinned under the header strip. Scroll first carries the page from its claim
+   to the globe (the way in, 110svh), then turns the globe once (190svh). The
+   globe is CSS 3D, no canvas: each card is a button. The Merge Y in the world
+   behind stands at the globe's core.
+   ========================================================================== */
+
+.ybz-orbit{
+  position: relative;
+  height: calc(100svh - 4rem + 110svh + 190svh);
+}
+/* World reads where this is on the viewport: the Y leaves the claim when its
+   edge is 0.85 of the viewport down and is at the core one viewport later. */
+.ybz-orbit__arrive{ position: absolute; left: 0; top: calc(93svh - 4rem); width: 1px; height: 1px; }
+.ybz-orbit__stage{
+  position: sticky; top: 4rem;
+  height: calc(100svh - 4rem);
+  overflow: hidden;
+}
+
+/* The claim. Below 1280px it starts under the Y, which stands in the top of
+   the viewport; from 1280px it keeps to the left columns, beside the Y. */
+.ybz-orbit__intro{
+  position: absolute; inset: 0; z-index: 3;
+  display: flex; flex-direction: column; justify-content: flex-start;
+  padding: 40svh var(--ybz-edge-x) 3rem;
+  will-change: opacity, transform;
+}
+.ybz-orbit__cue{
+  position: absolute; left: var(--ybz-edge-x); bottom: 1.5rem;
+  display: none; align-items: center; gap: .5rem;
+}
+@media (min-width: 1280px){
+  .ybz-orbit__intro{ padding-top: 2rem; padding-bottom: 5rem; justify-content: center; }
+  .ybz-orbit__cue{ display: flex; }
+}
+
+.ybz-orbit__viewport{
+  position: absolute; inset: 0;
+  touch-action: pan-y; cursor: grab;
+  -webkit-user-select: none; user-select: none;
+}
+.ybz-orbit__stage[data-dragging] .ybz-orbit__viewport{ cursor: grabbing; }
+.ybz-orbit__core,
+.ybz-orbit__arrival{ position: absolute; left: 50%; top: 53%; width: 0; height: 0; }
+.ybz-orbit__arrival{ visibility: hidden; will-change: opacity, transform; }
+.ybz-orbit__zoom{
+  position: absolute; left: 0; top: 0; width: 0; height: 0;
+  transition:
+    transform 700ms var(--ybz-ease),
+    opacity 500ms var(--ybz-ease);
+}
+.ybz-orbit__globe{ position: absolute; left: 0; top: 0; transform-style: preserve-3d; }
+.ybz-orbit__card{
+  position: absolute; left: 0; top: 0; padding: 0; overflow: hidden;
+  /* A sheet with an ink edge: the cover is the page's own ground. */
+  border: 1px solid var(--ybz-mid); border-radius: var(--ybz-r-sm);
+  background: var(--ybz-ink);
+  backface-visibility: hidden; cursor: pointer;
+  transition: border-color var(--ybz-dur-fast) var(--ybz-ease);
+}
+.ybz-orbit__card:hover{ border-color: var(--ybz-bone); }
+.ybz-orbit__card img{
+  width: 100%; height: 100%; object-fit: cover; object-position: top;
+  pointer-events: none; -webkit-user-drag: none;
+}
+
+/* What names the globe: the strip and title, the card in front, the way on. */
+.ybz-orbit__ui{ position: absolute; inset: 0; z-index: 2; pointer-events: none; visibility: hidden; }
+.ybz-orbit__head{
+  padding: 2.5rem var(--ybz-edge-x) 0;
+  transition: opacity var(--ybz-dur-enter) var(--ybz-ease);
+}
+.ybz-orbit__caption,
+.ybz-orbit__foot{
+  position: absolute;
+  transition: opacity var(--ybz-dur-enter) var(--ybz-ease);
+}
+.ybz-orbit__caption{
+  left: var(--ybz-edge-x); right: var(--ybz-edge-x); bottom: 4.25rem;
+}
+.ybz-orbit__summary{
+  margin-top: .375rem; font-size: .9375rem; line-height: 1.5; color: var(--ybz-slate);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+}
+.ybz-orbit__foot{
+  left: var(--ybz-edge-x); right: var(--ybz-edge-x); bottom: 1.25rem;
+  /* On the left below 1024px: the back-to-top button owns the right corner. */
+  display: flex; align-items: baseline; gap: 1.5rem;
+}
+.ybz-orbit__foot a{ pointer-events: auto; }
+.ybz-orbit__hint{ display: none; }
+
+/* Open: the view dives in. The globe swells past the frame and falls back,
+   and the chosen card takes the stage. */
+.ybz-orbit[data-open] .ybz-orbit__zoom{ transform: scale(2.1); opacity: .16; }
+.ybz-orbit[data-open] .ybz-orbit__head,
+.ybz-orbit[data-open] .ybz-orbit__caption,
+.ybz-orbit[data-open] .ybz-orbit__foot{ opacity: 0; }
+
+@keyframes ybz-dive {
+  from { opacity: 0; scale: .8; }
+  to   { opacity: 1; scale: 1; }
+}
+.ybz-orbit__detail{
+  position: absolute; z-index: 5; left: 50%; top: 50%; translate: -50% -50%;
+  width: min(44rem, calc(100% - 2 * var(--ybz-gutter)));
+  max-height: calc(100% - 2rem); overflow: auto;
+  background: var(--ybz-ink);
+  border: 1px solid var(--ybz-mid); border-radius: var(--ybz-r-md);
+  animation: ybz-dive 480ms var(--ybz-ease) both;
+}
+.ybz-orbit__figure{ line-height: 0; border-bottom: 1px solid var(--ybz-edge); background: var(--ybz-surface); }
+.ybz-orbit__figure img{
+  /* No display here: the two theme copies of a cover hide each other. */
+  width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: top;
+}
+.ybz-orbit__body{ padding: 1.5rem; }
+.ybz-orbit__bar{
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 0 .5rem; border-top: 1px solid var(--ybz-edge);
+}
+.ybz-orbit__steps{ display: flex; }
+.ybz-orbit__key{
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  min-width: 2.75rem; min-height: 2.75rem; padding: 0 .75rem;
+  font-size: .9375rem; font-weight: 500; color: var(--ybz-bone); cursor: pointer;
+  transition: color var(--ybz-dur-fast) var(--ybz-ease);
+}
+.ybz-orbit__key:hover{ color: var(--ybz-accent-type); }
+
+@media (min-width: 1024px){
+  /* The title and the caption keep to the corners; the globe has the middle. */
+  .ybz-orbit__head h2{ max-width: 22rem; }
+  .ybz-orbit__caption{ right: auto; bottom: 2rem; width: 17rem; }
+  .ybz-orbit__summary{ -webkit-line-clamp: 4; }
+  .ybz-orbit__foot{ left: auto; bottom: 2rem; flex-direction: column; align-items: flex-end; gap: .5rem; }
+  .ybz-orbit__hint{ display: block; }
+  .ybz-orbit__core,
+  .ybz-orbit__arrival{ top: 54%; }
+}
+
+/* ==========================================================================
+   THE INTRO
+   On the first visit the page waits while the Merge Y draws itself in the
+   world behind and the slogan is typed under it (components/world). Any
+   scroll, tap or key ends it. Not played under prefers-reduced-motion.
+   ========================================================================== */
+
+html[data-intro="play"] .ybz-app > :not(.ybz-world, .ybz-loader){
+  opacity: 0; pointer-events: none;
+}
+html[data-intro="done"] .ybz-app > :not(.ybz-world, .ybz-loader){
+  transition: opacity 600ms var(--ybz-ease);
+}
+
+@keyframes ybz-type { from { max-width: 0; } }
+.ybz-loader{
+  position: fixed; left: 0; right: 0; top: 79svh; z-index: 30;
+  display: flex; justify-content: center;
+  font-family: var(--ybz-mono); font-size: .8125rem; color: var(--ybz-slate);
+  pointer-events: none;
+  opacity: 0; transition: opacity 300ms var(--ybz-ease);
+}
+.ybz-loader > span{
+  overflow: hidden; white-space: nowrap;
+  max-width: calc(var(--ybz-chars) * 1ch);
+  animation: ybz-type 1100ms steps(var(--ybz-chars)) 150ms backwards;
+}
+html[data-intro="play"] .ybz-loader{ opacity: 1; }
+html:not([data-intro]) .ybz-loader{ display: none; }

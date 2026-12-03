@@ -1,11 +1,19 @@
 import { useState, useEffect, lazy, Suspense } from "react";
-import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  Navigate,
+  useLocation,
+} from "react-router-dom";
 import Navbar from "./components/Navbar";
 import MobileMenu from "./components/MobileMenu";
 import ErrorBoundary from "./components/ErrorBoundary";
 import Footer from "./components/Footer";
 import GridLines from "./components/ui/GridLines";
 import ScrollToTop from "./components/ScrollToTop";
+import SmoothScroll from "./components/SmoothScroll";
+import World from "./components/world/World";
 import Loading from "./components/Loading";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { validateEnvVars } from "./utils/validateEnv";
@@ -24,6 +32,19 @@ const AdminLogin = lazy(() => import("./pages/AdminLogin"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const BlogEditor = lazy(() => import("./components/BlogEditor"));
+
+/**
+ * Each route fades in over the persistent world. Opacity only: a transform
+ * here would trap the pinned chapters inside it.
+ */
+function RouteStage({ children }) {
+  const { pathname } = useLocation();
+  return (
+    <div key={pathname} className="ybz-route">
+      {children}
+    </div>
+  );
+}
 
 function App() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -45,7 +66,11 @@ function App() {
   return (
     <ErrorBoundary>
       <Router>
-        <div className="min-h-screen bg-ink text-slate-body">
+        <div className="ybz-app min-h-screen bg-ink text-slate-body">
+          {/* The world is behind everything and outlives route changes: the
+              pages swap, the Merge Y moves to its pose for the new one. */}
+          <World />
+          <SmoothScroll />
           {/* Seven nav items sit before the content on every page. Without this a
               keyboard or screen-reader user tabs through all of them each time. */}
           <a href="#main" className="ybz-skip-link">
@@ -62,9 +87,10 @@ function App() {
 
           {/* pt-16 is the header strip's height, so the grid ruler hangs
               directly from its hairline. */}
-          <main id="main" className="pt-16">
+          <main id="main" className="relative z-10 pt-16">
             <GridLines />
             <Suspense fallback={<Loading />}>
+              <RouteStage>
               <Routes>
                 <Route path="/" element={<Home />} />
                 <Route path="/projects" element={<Projects />} />
@@ -108,6 +134,7 @@ function App() {
 
                 <Route path="*" element={<NotFound />} />
               </Routes>
+              </RouteStage>
             </Suspense>
           </main>
 
