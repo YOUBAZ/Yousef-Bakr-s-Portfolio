@@ -55,7 +55,7 @@ function setThemeAttributes(theme) {
 
   // Browser chrome follows the page ground. Never black, never white.
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", theme === "dark" ? "#121417" : "#F4F3EF");
+  if (meta) meta.setAttribute("content", theme === "dark" ? "#0E1218" : "#F3F5F8");
 }
 
 export default function useTheme() {

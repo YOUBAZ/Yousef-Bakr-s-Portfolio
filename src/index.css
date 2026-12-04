@@ -2,7 +2,7 @@
 @import "tailwindcss";
 
 /* ==========================================================================
-   YOUSEF BAKR — brand tokens v3.0
+   YOUSEF BAKR — brand tokens v3.2
    Values mirror brand-kit/brand.json, section 3 of brand-kit/BRAND.md.
    Change brand.json first, then copy the value here. Never invent a colour.
 
@@ -20,9 +20,9 @@
 
 :root{
   /* ---------- ground and surfaces ---------- */
-  --ybz-ink:        #F4F3EF;  /* paper — page ground, never pure white */
-  --ybz-surface:    #E5E2DA;  /* raised bands: 5.9 L* below paper, so a band reads as a plane */
-  --ybz-raised:     #F4F3EF;  /* a box on a raised band: lighter than the band */
+  --ybz-ink:        #F3F5F8;  /* paper — page ground, never pure white */
+  --ybz-surface:    #E2E6EC;  /* raised bands: 5.3 L* below paper, so a band reads as a plane */
+  --ybz-raised:     #F3F5F8;  /* a box on a raised band: lighter than the band */
   --ybz-obsidian:   var(--ybz-surface);  /* alternate (raised) sections */
 
   /* Box fills. On a paper section a card is paper with a hairline: an
@@ -31,19 +31,19 @@
      inside a card takes surface (--ybz-inset). */
   --ybz-card:       var(--ybz-ink);
   --ybz-inset:      var(--ybz-surface);
-  --ybz-edge:       #CCC8BE;  /* hairlines and grid lines, never text */
-  --ybz-hairline:   #CCC8BE;
-  --ybz-mid:        #A29D92;  /* the mid-tone: strong hairlines, hover borders. Never text */
+  --ybz-edge:       #C5CCD6;  /* hairlines and grid lines, never text */
+  --ybz-hairline:   #C5CCD6;
+  --ybz-mid:        #96A0AE;  /* the mid-tone: strong hairlines, hover borders. Never text */
 
   /* ---------- type ---------- */
-  --ybz-bone:       #15171B;  /* headlines and body  16.2:1 on paper */
-  --ybz-slate:      #15171B;
-  --ybz-muted:      #5F5B54;  /* secondary text, warm  6.1:1, 5.2:1 on surface */
+  --ybz-bone:       #10141B;  /* headlines and body  16.9:1 on paper */
+  --ybz-slate:      #10141B;
+  --ybz-muted:      #55606E;  /* secondary text, cool  5.9:1, 5.1:1 on surface */
 
   /* ---------- the one signal colour ---------- */
-  --ybz-signal:      #D2481C;  /* graphics only: markers, the Merge Y branch. 4.0:1 */
-  --ybz-accent-type: #A8360E;  /* signal as text: section labels, figures. 5.9:1 */
-  --ybz-accent-rule: #D2481C;  /* rules, focus rings, icon strokes */
+  --ybz-signal:      #1D4ED8;  /* graphics only: markers, the Merge Y branch. Cobalt, 6.1:1 */
+  --ybz-accent-type: #1A3FB0;  /* signal as text: section labels, figures. 8.1:1 */
+  --ybz-accent-rule: #1D4ED8;  /* rules, focus rings, icon strokes */
 
   /* ---------- type families ---------- */
   --ybz-display: "IBM Plex Sans", system-ui, sans-serif;   /* headlines, 600, -0.01em */
@@ -58,11 +58,11 @@
 
   /* Mobile menu backdrop: ink at partial opacity. The header strip is solid
      ground, no translucency. */
-  --ybz-scrim:   rgba(21,23,27,.45);
+  --ybz-scrim:   rgba(16,20,27,.45);
 
   /* A plate behind third-party logos, which are drawn for light grounds. Stays
      light in both themes. */
-  --ybz-logo-plate: #F4F3EF;
+  --ybz-logo-plate: #F3F5F8;
 
   /* ---------- syntax ramp: palette colours only ---------- */
   --ybz-syn-plain:    var(--ybz-bone);
@@ -81,25 +81,25 @@
    ========================================================================== */
 
 [data-theme="dark"]{
-  --ybz-ink:        #121417;  /* never pure black */
-  --ybz-surface:    #282826;  /* near-neutral; 9.8 L* above ground */
-  --ybz-raised:     #343432;  /* a box on a raised band: lighter, so it lifts, never a hole */
+  --ybz-ink:        #0E1218;  /* never pure black */
+  --ybz-surface:    #1F252E;  /* cool, like the ground; 9.1 L* above ground */
+  --ybz-raised:     #2A313B;  /* a box on a raised band: lighter, so it lifts, never a hole */
   --ybz-obsidian:   var(--ybz-surface);
   --ybz-card:       var(--ybz-ink);
   --ybz-inset:      var(--ybz-surface);
-  --ybz-edge:       #484745;
-  --ybz-hairline:   #484745;
-  --ybz-mid:        #6E6C68;
+  --ybz-edge:       #3A424E;
+  --ybz-hairline:   #3A424E;
+  --ybz-mid:        #606A78;
 
-  --ybz-bone:       #ECEBE6;  /* 15.5:1 */
-  --ybz-slate:      #ECEBE6;
-  --ybz-muted:      #A29F99;  /* 7.0:1, 4.7:1 on raised */
+  --ybz-bone:       #E8ECF2;  /* 15.8:1 */
+  --ybz-slate:      #E8ECF2;
+  --ybz-muted:      #98A2B0;  /* 7.3:1, 5.1:1 on raised */
 
-  --ybz-signal:      #E2582B;  /* 5.0:1 */
-  --ybz-accent-type: #EE7A52;  /* 6.6:1 */
-  --ybz-accent-rule: #E2582B;
+  --ybz-signal:      #4C82F7;  /* 5.2:1 */
+  --ybz-accent-type: #7BA4FA;  /* 7.6:1 */
+  --ybz-accent-rule: #4C82F7;
 
-  --ybz-scrim:   rgba(18,20,23,.80);
+  --ybz-scrim:   rgba(14,18,24,.80);
 
   color-scheme: dark;
 }
