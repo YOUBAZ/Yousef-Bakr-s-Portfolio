@@ -4,16 +4,22 @@ import Seo from "../components/Seo";
 import GoldRule from "../components/GoldRule";
 import { siteMeta } from "../config/seo";
 import { BRAND } from "../config/brand";
+import cvBuild from "../data/cv-build.json";
 import { Button } from "../components/ui";
 import { startAboutMotion } from "../components/about/motion";
 import Sheets from "../components/cv/Sheets";
 import Timeline from "../components/cv/Timeline";
 import CertificateRing from "../components/cv/CertificateRing";
 
-const pdfSrc = "/images/CV/Yousef-Bakr-CV.pdf";
-/* Page renders written by `npm run cv:build`. Update the count if the CV's
-   length changes; the build prints it. */
-const cvPages = ["/images/CV/page-1.png", "/images/CV/page-2.png"];
+/* `npm run cv:build` writes the PDF, a picture of each page, and
+   data/cv-build.json: the pages there are and a stamp of that build. The stamp
+   rides on every address, because the files keep their names: without it a
+   browser that holds the last CV goes on showing it. */
+const stamped = (path) => `${path}?v=${cvBuild.stamp}`;
+const pdfFile = "/images/CV/Yousef-Bakr-CV.pdf";
+const pdfSrc = stamped(pdfFile);
+const DOWNLOAD_NAME = pdfFile.split("/").pop();
+const cvPages = cvBuild.pages.map(stamped);
 
 /**
  * The CV as a record to move through, in four parts (THE CV PAGE in
@@ -39,7 +45,7 @@ const inside = [
 
 const Actions = () => (
   <>
-    <Button href={pdfSrc} download icon={Download} iconPosition="start">
+    <Button href={pdfSrc} download={DOWNLOAD_NAME} icon={Download} iconPosition="start">
       Download PDF
     </Button>
     <Button
@@ -71,11 +77,11 @@ const Cv = () => {
       potentialAction: [
         {
           "@type": "ViewAction",
-          target: [`${siteMeta.siteUrl}${pdfSrc}`],
+          target: [`${siteMeta.siteUrl}${pdfFile}`],
         },
         {
           "@type": "DownloadAction",
-          target: [`${siteMeta.siteUrl}${pdfSrc}`],
+          target: [`${siteMeta.siteUrl}${pdfFile}`],
         },
       ],
     },
@@ -168,7 +174,7 @@ const Cv = () => {
             </Button>
             <Button
               href={pdfSrc}
-              download
+              download={DOWNLOAD_NAME}
               variant="secondary"
               icon={Download}
               iconPosition="start"
