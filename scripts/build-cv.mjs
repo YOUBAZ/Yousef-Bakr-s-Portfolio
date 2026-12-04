@@ -13,6 +13,7 @@
  */
 
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -102,4 +103,14 @@ for (const f of readdirSync(OUT_DIR)) {
 }
 execFileSync("pdftoppm", ["-png", "-r", "120", PDF, join(OUT_DIR, "page")]);
 const pages = readdirSync(OUT_DIR).filter((f) => /^page-\d+\.png$/.test(f)).sort();
-console.log(`cv: ${PDF.replace(ROOT, "")} · ${pages.length} page(s): ${pages.join(", ")}`);
+
+// What the CV page needs to know about this build: the pages there are, and a
+// stamp that rides on their addresses. The files keep their names from one
+// build to the next, so without it a browser holding the last CV goes on
+// showing it.
+const stamp = createHash("sha1").update(readFileSync(PDF)).digest("hex").slice(0, 8);
+writeFileSync(
+  join(ROOT, "src/data/cv-build.json"),
+  `${JSON.stringify({ stamp, pages: pages.map((f) => `/images/CV/${f}`) }, null, 2)}\n`,
+);
+console.log(`cv: ${PDF.replace(ROOT, "")} · ${pages.length} page(s): ${pages.join(", ")} · stamp ${stamp}`);
