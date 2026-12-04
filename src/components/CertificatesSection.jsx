@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
-import { Maximize2, X } from "lucide-react";
+import { Maximize2 } from "lucide-react";
 import { Button, Card, Section, SectionHeader, TextLink } from "./ui";
+import CertificateViewer from "./cv/CertificateViewer";
+import { sentence, useCertificates } from "./cv/useCertificates";
 
 /* The certificate image, on the surface mat. Issuer artwork arrives in every
    colour; the frame keeps it inside the page. */
@@ -41,45 +43,15 @@ CertificateMedia.propTypes = {
 };
 
 /**
- * Certificates, as a section of the CV page (the old /certificates route
- * redirects to /cv#certificates). A selection, not a count: certificates.json
+ * Certificates as a flat section: what the CV page shows in place of the ring
+ * (cv/CertificateRing) when motion is reduced. A selection, not a count: certificates.json
  * marks the credentials that bear on engineering work with "featured" (their
  * order). Everything else stays one click away under "All certificates".
  */
 const CertificatesSection = ({ tone = "base" }) => {
-  const [certificates, setCertificates] = useState([]);
+  const { certificates, isLoading, error } = useCertificates();
   const [selectedCertificate, setSelectedCertificate] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState(null);
   const ref = useRef(null);
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    const loadCertificates = async () => {
-      try {
-        const res = await fetch("/data/certificates.json", {
-          headers: { "Content-Type": "application/json" },
-          signal: controller.signal,
-        });
-        if (!res.ok) throw new Error("Unable to load certificates");
-        const payload = await res.json();
-        setCertificates(
-          Array.isArray(payload.certificates) ? payload.certificates : []
-        );
-      } catch (err) {
-        if (err.name !== "AbortError") {
-          console.error(err);
-          setError("Unable to load certificates right now.");
-        }
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    loadCertificates();
-    return () => controller.abort();
-  }, []);
 
   // Arriving from the old /certificates URL: land on this section once the
   // grid has its height, not before.
@@ -140,7 +112,7 @@ const CertificatesSection = ({ tone = "base" }) => {
                 onSelectImage={() => setSelectedCertificate(certificate)}
               />
               <div className="flex flex-1 flex-col p-6">
-                <p className="ybz-meta">{certificate.category}</p>
+                <p className="ybz-meta">{sentence(certificate.category)}</p>
                 <h3 className="ybz-title mt-2 break-words">
                   {certificate.title}
                 </h3>
@@ -173,7 +145,7 @@ const CertificatesSection = ({ tone = "base" }) => {
                 <div className="min-w-0">
                   <p className="text-bone">{cert.title}</p>
                   <p className="ybz-source">
-                    {cert.issuer} · {cert.category}
+                    {cert.issuer} · {sentence(cert.category)}
                   </p>
                 </div>
                 {cert.type === "image" && cert.image && (
@@ -192,39 +164,10 @@ const CertificatesSection = ({ tone = "base" }) => {
       )}
 
       {selectedCertificate && selectedCertificate.type === "image" && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink px-4 py-10"
-          onClick={() => setSelectedCertificate(null)}
-          role="dialog"
-          aria-modal="true"
-          aria-label={selectedCertificate.title}
-        >
-          <div
-            className="relative max-h-[90vh] w-full max-w-4xl overflow-hidden rounded-lg border border-edge bg-ink p-6"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              className="absolute right-6 top-6 z-10 inline-flex h-10 w-10 items-center justify-center rounded-sm border border-edge bg-card text-bone transition-colors hover:border-hairline"
-              onClick={() => setSelectedCertificate(null)}
-              aria-label="Close"
-            >
-              <X size={18} strokeWidth={1.75} aria-hidden="true" />
-            </button>
-            <div className="ybz-frame rounded-sm border-b-0">
-              <img
-                src={selectedCertificate.image}
-                alt={selectedCertificate.title}
-                className="mx-auto max-h-[70vh]"
-              />
-            </div>
-            <div className="mt-4 space-y-1">
-              <p className="ybz-meta">{selectedCertificate.category}</p>
-              <h3 className="ybz-title">{selectedCertificate.title}</h3>
-              <p className="ybz-source">{selectedCertificate.issuer}</p>
-            </div>
-          </div>
-        </div>
+        <CertificateViewer
+          certificate={selectedCertificate}
+          onClose={() => setSelectedCertificate(null)}
+        />
       )}
     </Section>
   );

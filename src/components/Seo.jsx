@@ -1,6 +1,7 @@
-import { useEffect } from "react";
+import { useContext, useEffect } from "react";
 import PropTypes from "prop-types";
 import { defaultSchemas, siteMeta } from "../config/seo";
+import { TourQuiet } from "./tour/tour";
 
 const toAbsoluteUrl = (path = "") => {
   if (!path) {
@@ -19,7 +20,7 @@ const ensureArray = (value) => {
   return Array.isArray(value) ? value : [value];
 };
 
-const Seo = ({
+const SeoTags = ({
   title,
   description,
   keywords = [],
@@ -33,9 +34,7 @@ const Seo = ({
   author,
 }) => {
   // "Projects · Yousef Bakr" on inner pages; the home page uses siteMeta.title.
-  const pageTitle = title
-    ? `${title} · ${siteMeta.siteName}`
-    : siteMeta.title;
+  const pageTitle = title ? `${title} · ${siteMeta.siteName}` : siteMeta.title;
   const pageDescription = description || siteMeta.description;
   const canonicalUrl = toAbsoluteUrl(url);
   // Defaults to the generated OG card, never a portrait — BRAND.md section 17.
@@ -48,9 +47,9 @@ const Seo = ({
   const structuredData =
     schemaGraph.length > 0
       ? {
-        "@context": "https://schema.org",
-        "@graph": schemaGraph,
-      }
+          "@context": "https://schema.org",
+          "@graph": schemaGraph,
+        }
       : null;
 
   useEffect(() => {
@@ -169,7 +168,7 @@ const Seo = ({
   return null;
 };
 
-Seo.propTypes = {
+SeoTags.propTypes = {
   title: PropTypes.string,
   description: PropTypes.string,
   keywords: PropTypes.oneOfType([
@@ -188,5 +187,9 @@ Seo.propTypes = {
   lastModified: PropTypes.string,
   author: PropTypes.string,
 };
+
+/* On the first-visit tour every page is in the document at once: only the
+   home page writes the head (tour/tour.js). */
+const Seo = (props) => (useContext(TourQuiet) ? null : <SeoTags {...props} />);
 
 export default Seo;

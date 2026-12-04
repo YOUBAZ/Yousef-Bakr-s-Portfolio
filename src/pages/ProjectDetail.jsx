@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, ExternalLink, Github } from "lucide-react";
-import PropTypes from "prop-types";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import Seo from "../components/Seo";
 import { siteMeta } from "../config/seo";
 import {
@@ -11,86 +10,16 @@ import {
   PageHeader,
   Section,
   SectionHeader,
-  StackLine,
   CoverImage,
   ArchitectureDiagram,
   ClosingCta,
 } from "../components/ui";
-
-const LH_CATEGORIES = [
-  ["performance", "Performance"],
-  ["accessibility", "Accessibility"],
-  ["bestPractices", "Best practices"],
-  ["seo", "SEO"],
-];
-
-/* A score as a ring. Signal is the stroke (a graphic), the number is ink. */
-const Gauge = ({ label, score }) => {
-  const r = 34;
-  const c = 2 * Math.PI * r;
-  return (
-    <figure className="flex flex-col items-center gap-3 text-center">
-      <div className="relative h-24 w-24">
-        <svg
-          viewBox="0 0 80 80"
-          className="h-full w-full -rotate-90"
-          aria-hidden="true"
-        >
-          <circle
-            cx="40"
-            cy="40"
-            r={r}
-            fill="none"
-            strokeWidth="6"
-            style={{ stroke: "var(--ybz-edge)" }}
-          />
-          <circle
-            cx="40"
-            cy="40"
-            r={r}
-            fill="none"
-            strokeWidth="6"
-            strokeLinecap="round"
-            strokeDasharray={`${(score / 100) * c} ${c}`}
-            style={{ stroke: "var(--ybz-accent-rule)" }}
-          />
-        </svg>
-        <span className="ybz-figure absolute inset-0 flex items-center justify-center text-2xl">
-          {score}
-        </span>
-      </div>
-      <figcaption className="ybz-source">{label}</figcaption>
-    </figure>
-  );
-};
-
-Gauge.propTypes = {
-  label: PropTypes.string.isRequired,
-  score: PropTypes.number.isRequired,
-};
-
-/* The live system is the page's one primary action; the source sits beside it. */
-const LinkButtons = ({ project }) => (
-  <>
-    {project.live && (
-      <Button href={project.live} icon={ExternalLink} iconPosition="start">
-        Open the live system
-      </Button>
-    )}
-    {project.repo && (
-      <Button
-        href={project.repo}
-        variant="secondary"
-        icon={Github}
-        iconPosition="start"
-      >
-        Read the source
-      </Button>
-    )}
-  </>
-);
-
-LinkButtons.propTypes = { project: PropTypes.object.isRequired };
+import CaseStudy from "../components/casestudy/CaseStudy";
+import {
+  LighthouseScores,
+  LinkButtons,
+  StackNotes,
+} from "../components/casestudy/parts";
 
 /* Above the page header: the way back to the index. */
 const BackLink = () => (
@@ -225,6 +154,28 @@ const ProjectDetail = () => {
     );
   }
 
+  /* A full case study gets the long page; an earlier build, the short one
+     below. Its strip of other work lists case studies first. */
+  if (project.brief || project.highlights?.length) {
+    const others = [
+      ...production.filter((p) => p.id !== project.id),
+      ...projects.filter((p) => !production.includes(p)),
+    ];
+    return (
+      <>
+        <Seo
+          title={project.title}
+          description={project.tagline || project.summary}
+          image={project.image}
+          url={`/projects/${project.id}`}
+          keywords={[project.title, ...(project.tech || [])]}
+          schema={schema}
+        />
+        <CaseStudy key={project.id} project={project} others={others} />
+      </>
+    );
+  }
+
   const facts = [
     ["Context", project.context],
     ["Engagement", project.engagement],
@@ -324,58 +275,15 @@ const ProjectDetail = () => {
       key: "lighthouse",
       eyebrow: "Lighthouse",
       title: "How the live site scores",
-      body: (
-        <div className="space-y-6">
-          <p className="ybz-body max-w-3xl text-muted">
-            Lighthouse {lh.version} against{" "}
-            <span className="font-mono break-all">{lh.url}</span>, run on{" "}
-            <span className="font-mono">{lh.date}</span>. Mobile uses simulated
-            slow 4G and a throttled CPU, so it reads lower than desktop by
-            design.
-          </p>
-          <div className="grid gap-6 md:grid-cols-2">
-            {["mobile", "desktop"].map((form) =>
-              lh[form] ? (
-                <Card key={form} className="space-y-6">
-                  <p className="ybz-meta">{form}</p>
-                  <div className="grid grid-cols-2 gap-6 sm:grid-cols-4">
-                    {LH_CATEGORIES.map(([key, label]) => (
-                      <Gauge key={key} label={label} score={lh[form][key]} />
-                    ))}
-                  </div>
-                  {lh[form].lcp && (
-                    <p className="ybz-source border-t border-edge pt-4">
-                      LCP {lh[form].lcp} · CLS {lh[form].cls} · TBT{" "}
-                      {lh[form].tbt}
-                    </p>
-                  )}
-                </Card>
-              ) : null
-            )}
-          </div>
-        </div>
-      ),
+      body: <LighthouseScores lighthouse={lh} />,
     },
     project.stackProse && {
       key: "stack",
       collapse: "Show the stack and architecture",
       eyebrow: "Stack",
       title: "What it runs on",
-      body: (
-        <div className="space-y-6">
-          <p className="ybz-lede">{project.stackProse}</p>
-          <StackLine items={project.tech} />
-          {/* When the hero shows the product, the architecture lives here. */}
-          {project.screenshot && project.architecture && (
-            <Card>
-              <ArchitectureDiagram
-                architecture={project.architecture}
-                title={project.title}
-              />
-            </Card>
-          )}
-        </div>
-      ),
+      // When the hero shows the product, the architecture lives here.
+      body: <StackNotes project={project} diagram={Boolean(project.screenshot)} />,
     },
   ].filter(Boolean);
 

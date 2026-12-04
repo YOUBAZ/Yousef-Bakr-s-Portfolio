@@ -1,94 +1,127 @@
-import { useMemo } from "react";
-import { Link } from "react-router-dom";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import Seo from "../components/Seo";
 import { siteMeta } from "../config/seo";
 import { BRAND, PROOF_STACK } from "../config/brand";
 import GoldRule from "../components/GoldRule";
 import { FigureValue } from "../components/ui/Figure";
+import SystemHero from "../components/hero/SystemHero";
+import OrbitWorks from "../components/orbit/OrbitWorks";
 import {
   Button,
   ClosingCta,
-  CoverImage,
-  DecisionRecord,
   Section,
   SectionHeader,
   SourceLink,
-  StackLine,
   TextLink,
 } from "../components/ui";
 
-/* Production work only; earlier builds live on /projects. Each line states a
-   different decision, so no sentence on this page says the same thing twice. */
-const featuredProjects = [
-  {
-    title: "SafeStay",
-    copy: "Verified student housing across a NestJS API, a Next.js console and a Flutter app, with identity verification gating the flows.",
-    tags: ["NestJS", "Next.js", "Flutter", "PostgreSQL"],
-    link: "/projects/safestay",
-    // Not public yet: the thumbnail is its architecture diagram.
-    thumb: "/images/projects/safestay-diagram.png",
-  },
-  {
-    title: "EduShift AI",
-    copy: "LMS and business-simulation platform. Simulations are versioned, so a running cohort is never moved onto a changed prompt.",
-    tags: ["TypeScript", "Next.js", "PostgreSQL", "Docker"],
-    link: "/projects/edushift-ai",
-    thumb: "/images/projects/edushift-ai-screen.jpg",
-  },
-  {
-    title: "MSP Tech Club system",
-    copy: "Invite-only member system for a university club. Permissions, not role names, guard every route, so no member can promote themselves.",
-    tags: ["Next.js", "NestJS", "PostgreSQL"],
-    link: "/projects/msp-tech-club",
-    thumb: "/images/projects/msp-tech-club-screen.jpg",
-  },
-  {
-    title: "AutoBusiness",
-    copy: "Bilingual course store. Orders move through a state machine under row locks, so approving a payment twice cannot grant access twice.",
-    tags: ["Next.js", "NestJS", "MariaDB"],
-    link: "/projects/autobusiness",
-    thumb: "/images/projects/autobusiness-screen.jpg",
-  },
+/* The home page is a walk through one world (components/world): each section
+   below names the pose the Merge Y takes behind it with `data-world`, and the
+   label the chapter ruler gives it with `data-chapter`. */
+
+/* BRAND.md section 10, the one-liner, broken where the highlight should.
+   The hyphen is a non-breaking one: "trade-off" stays on one row. */
+const STATEMENT = [
+  "Software engineer who ships production systems",
+  "and explains every trade\u2011off",
+  "in time, risk and users.",
 ];
 
-/* The hero object. Every row is published on the SafeStay case study. */
-const heroRecord = {
-  id: "Decision record",
-  project: "SafeStay",
-  status: "Accepted",
-  rows: [
-    {
-      term: "Context",
-      value:
-        "Several parties sign one housing contract, at different times, from a Flutter app and a Next.js console.",
-    },
-    {
-      term: "Decision",
-      value:
-        "Signing runs as a server-side state machine in the API. The client renders state; it does not own it.",
-    },
-    {
-      term: "Result",
-      value: "A half-signed contract cannot exist in the database.",
-      emphasis: true,
-    },
+const year = (date) => new Date(date).getUTCFullYear();
+
+/* Everything published, as the globe's cards: the projects, then the posts. */
+const toItems = (projects, posts) => [
+  ...projects.map((project) => ({
+    id: `project-${project.id}`,
+    title: project.title,
+    meta: `Project · ${project.status || project.year}`,
+    summary: project.tagline || project.summary,
+    image: project.image,
+    link: `/projects/${project.id}`,
+    action: project.status ? "Read the case study" : "Open the project",
+    tags: (project.tech || []).slice(0, 4),
+  })),
+  ...posts.map((post) => ({
+    id: `post-${post.id}`,
+    title: post.title,
+    meta: `Writing · ${year(post.publishDate)}`,
+    summary: post.description,
+    image: post.featuredImage,
+    link: `/blog/${post.id}`,
+    action: "Read the post",
+    tags: (post.tags || []).slice(0, 4),
+  })),
+];
+
+/* The hero's model and its stops. Every part and every sentence is published
+   on the SafeStay case study (public/data/projects.json); the model draws
+   nothing that is not there. */
+const heroSystem = {
+  name: "SafeStay",
+  description:
+    "Exploded view of SafeStay: a Flutter app and a Next.js console above a NestJS API, with PostgreSQL underneath.",
+  note: "Fig. 1 · SafeStay, exploded",
+  diagram: "/images/projects/safestay-diagram.png",
+  labels: [
+    { key: "flutter", role: "Client", name: "Flutter app", side: "up" },
+    { key: "console", role: "Client", name: "Next.js console", side: "up" },
+    { key: "api", role: "Server", name: "NestJS API" },
+    { key: "data", role: "Data", name: "PostgreSQL" },
+    { key: "machine", role: "Server", name: "Contract state machine" },
+    { key: "gate", role: "Server", name: "Identity verification" },
+    { key: "scheduler", role: "Server", name: "Payment reminders" },
   ],
   footer: (
-    <>
-      <span>3-tier platform</span>
-      <Link
-        to="/projects/safestay"
-        className="inline-flex items-center gap-1 text-bone underline decoration-edge underline-offset-4 hover:decoration-[var(--ybz-signal)]"
-      >
-        Read the case study
-        <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
-      </Link>
-    </>
+    <p className="mt-8">
+      <TextLink to="/projects/safestay">Read the case study</TextLink>
+    </p>
   ),
 };
 
+const heroStops = [
+  {
+    label: "State",
+    title: "The server owns the contract's state",
+    body: "Several parties sign one housing contract, at different times, from a Flutter app and a Next.js console. Signing runs as a state machine in the API. Each client renders the current state and asks for a transition; neither holds the state itself.",
+    outcome: "A half-signed contract cannot exist in the database.",
+  },
+  {
+    label: "Verification",
+    title: "Verification sits in front of the flows",
+    body: "Identity verification gates the platform's flows instead of being a profile badge, so the checks happen before a user can act, not after.",
+    outcome: "Only verified users reach the gated flows.",
+  },
+  {
+    label: "Reminders",
+    title: "Reminders are scheduled on the server",
+    body: "Payment reminders run as cron jobs in the API rather than depending on a client being open.",
+    outcome: "Reminders go out whether or not anyone has the app open.",
+  },
+];
+
 const Home = () => {
+  const [items, setItems] = useState([]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const load = (url) =>
+      fetch(url, { signal: controller.signal }).then((response) =>
+        response.ok ? response.json() : Promise.reject(new Error(url))
+      );
+    Promise.all([load("/data/projects.json"), load("/data/blogs.json")])
+      .then(([projects, blogs]) => {
+        const posts = (Array.isArray(blogs) ? blogs : blogs.blogs || []).filter(
+          (post) => post.status === "published"
+        );
+        setItems(toItems(projects.projects || [], posts));
+      })
+      .catch(() => {
+        // The globe is one way into the work; the header links are the other.
+      });
+    return () => controller.abort();
+  }, []);
+
   const homeSchema = useMemo(() => {
     const locale = (siteMeta.locale || "en_US").replace("_", "-");
     return [
@@ -129,47 +162,103 @@ const Home = () => {
         schema={homeSchema}
       />
 
-      {/* Hero, on the 12-column grid the ruler above marks out. The claim
-          runs across ten columns at full display size, wrapped "pretty" rather
-          than balanced so its lines fill the width instead of leaving an
-          empty top-right corner; under it, the lede in columns 1–5 and the
-          evidence for the claim in columns 7–12. */}
-      <section className="relative px-6 pb-16 pt-8 sm:px-10 sm:pt-10 lg:px-16 lg:pb-24 lg:pt-12">
-        <div className="mx-auto grid max-w-6xl gap-y-10 md:grid-cols-12 md:gap-x-6 lg:gap-y-14">
-          <div className="ybz-enter space-y-6 md:col-span-12 lg:col-span-10">
-            <p className="ybz-eyebrow">{BRAND.descriptor}</p>
-            <h1 className="ybz-display-1 [text-wrap:pretty]">{BRAND.positioning}</h1>
-            <GoldRule />
-          </div>
-
-          <div className="ybz-enter space-y-8 self-start md:col-span-12 lg:col-span-5">
-            <p className="ybz-lede">
-              Software engineer at {BRAND.employer} and founder of SafeStay. I
-              build the API, the data model and the front end, in TypeScript,
-              NestJS, Next.js and PostgreSQL.
-            </p>
-            <div className="flex flex-wrap items-center gap-3">
-              <Button to="/contact" icon={ArrowRight}>
-                Contact
-              </Button>
-              <Button to="/projects" variant="secondary">
-                See the work
-              </Button>
+      {/* 01 and 02. The claim beside the mark, then the way in: the mark
+          turns to the centre and the work arrives in orbit around it. */}
+      <OrbitWorks
+        items={items}
+        eyebrow="Work in orbit"
+        title="Everything published, on one globe."
+        more={<TextLink to="/projects">All projects</TextLink>}
+        intro={
+          <>
+            <div className="ybz-enter space-y-6 xl:max-w-2xl">
+              <p className="ybz-eyebrow">{BRAND.descriptor}</p>
+              <h1 className="ybz-display-1 [text-wrap:pretty]">
+                {BRAND.positioning}
+              </h1>
+              <GoldRule />
             </div>
-          </div>
+            <div className="ybz-enter mt-8 space-y-8 xl:max-w-md">
+              <p className="ybz-lede">
+                Software engineer at {BRAND.employer} and founder of SafeStay. I
+                build the API, the data model and the front end, in TypeScript,
+                NestJS, Next.js and PostgreSQL.
+              </p>
+              <div className="flex flex-wrap items-center gap-3">
+                <Button to="/contact" icon={ArrowRight}>
+                  Contact
+                </Button>
+                <Button to="/projects" variant="secondary">
+                  See the work
+                </Button>
+              </div>
+            </div>
+          </>
+        }
+      />
 
-          <div
-            className="ybz-enter md:col-span-12 lg:col-span-6 lg:col-start-7"
-            style={{ animationDelay: "60ms" }}
-          >
-            <DecisionRecord {...heroRecord} />
-          </div>
+      {/* 03. The one-liner, beside the mark. */}
+      <section
+        className="ybz-chapter"
+        data-world="statement"
+        data-chapter="Approach"
+      >
+        <div className="ybz-chapter__copy">
+          <p className="ybz-section-strip">
+            <span className="ybz-section-strip__num" aria-hidden="true" />
+            <span>Approach</span>
+            <span className="ybz-section-strip__line" aria-hidden="true" />
+          </p>
+          <h2 className="ybz-statement mt-8">
+            {STATEMENT.map((line, index) => (
+              <Fragment key={line}>
+                {index > 0 && <br />}
+                <span>{line}</span>
+              </Fragment>
+            ))}
+          </h2>
         </div>
       </section>
 
-      {/* Proof, as a ledger. Every figure measures an outcome and links to
-          where it can be checked. */}
-      <Section tone="raised">
+      {/* 04. The slogan. The mark turns to show its other side. */}
+      <section className="ybz-chapter" data-world="slogan">
+        <div className="ybz-chapter__copy">
+          <p className="ybz-eyebrow">Principle</p>
+          <p className="ybz-display-1 mt-6 [text-wrap:balance]">
+            {BRAND.tagline}
+          </p>
+          <p className="ybz-lede mt-8">
+            Each case study records the decision, what it was chosen over, and
+            what it cost.
+          </p>
+          <p className="mt-6">
+            <TextLink to="/projects">Read the decisions</TextLink>
+          </p>
+        </div>
+      </section>
+
+      {/* 05. One system, taken apart: the model stays pinned while each
+          decision scrolls past it. */}
+      <div data-world="system" data-chapter="System">
+        <SystemHero system={heroSystem} stops={heroStops}>
+          <div className="space-y-5 xl:max-w-md">
+            <p className="ybz-section-strip">
+              <span className="ybz-section-strip__num" aria-hidden="true" />
+              <span>One system</span>
+              <span className="ybz-section-strip__line" aria-hidden="true" />
+            </p>
+            <h2 className="ybz-display-2">SafeStay, taken apart.</h2>
+            <p className="ybz-lede">
+              Three decisions inside it, each shown on the part of the system it
+              lives in.
+            </p>
+          </div>
+        </SystemHero>
+      </div>
+
+      {/* 06. Proof, as a ledger. Every figure measures an outcome and links
+          to where it can be checked. */}
+      <Section tone="raised" data-world="proof" data-chapter="Proof">
         <SectionHeader
           eyebrow="Proof"
           title="Three claims, each with a source."
@@ -198,69 +287,16 @@ const Home = () => {
         </dl>
       </Section>
 
-      {/* Selected work. Each row is one link to its case study. */}
-      <Section>
-        <SectionHeader
-          eyebrow="Selected work"
-          note="Production only"
-          title="What I built, and the decision inside it."
-        />
-
-        {/* Rows on the page grid (3 / 7 / 2), flush with the container edge
-            like every other block. */}
-        <ol className="border-t border-edge">
-          {featuredProjects.map((project) => (
-            <li
-              key={project.title}
-              className="group relative grid grid-cols-[6rem_1fr] gap-x-4 gap-y-3 border-b border-edge py-6 md:grid-cols-12 md:gap-x-6 md:py-8"
-            >
-              {/* The product, or how it is built, so a skimmer sees the work.
-                  Greyscale here, full colour on the case study: four product
-                  palettes in a row would outshout the page's one signal. */}
-              <div className="ybz-frame aspect-[16/10] self-start overflow-hidden rounded-sm border border-edge md:col-span-2">
-                <CoverImage
-                  src={project.thumb}
-                  alt=""
-                  className="ybz-photo !object-cover !object-top"
-                />
-              </div>
-              <div className="min-w-0 space-y-2 md:col-span-3">
-                <h3 className="ybz-title">
-                  {/* The link covers the whole row; the title is its name. */}
-                  <Link
-                    to={project.link}
-                    className="underline-offset-4 after:absolute after:inset-0 after:content-[''] group-hover:underline"
-                  >
-                    {project.title}
-                  </Link>
-                </h3>
-                <StackLine items={project.tags} />
-              </div>
-              <p className="ybz-body col-span-2 md:col-span-5">
-                {project.copy}
-              </p>
-              {/* Visible at every width: on a phone it is the cue that the
-                  row opens the case study. */}
-              <span
-                aria-hidden="true"
-                className="col-span-2 flex min-h-11 items-center gap-1.5 self-start text-sm font-medium text-bone underline decoration-edge underline-offset-4 transition-colors duration-150 group-hover:decoration-[var(--ybz-signal)] md:col-span-2 md:min-h-0 md:justify-self-end"
-              >
-                Case study
-                <ArrowRight size={16} strokeWidth={1.75} />
-              </span>
-            </li>
-          ))}
-        </ol>
-
-        <div className="mt-8">
-          <TextLink to="/projects">All projects</TextLink>
+      {/* 07. The same close as every case study, with the mark back whole. */}
+      <section
+        className="ybz-chapter ybz-chapter--close"
+        data-world="outro"
+        data-chapter="Contact"
+      >
+        <div className="ybz-chapter__copy">
+          <ClosingCta />
         </div>
-      </Section>
-
-      {/* The same close as every case study. */}
-      <Section tone="raised" className="border-b-0">
-        <ClosingCta />
-      </Section>
+      </section>
     </>
   );
 };

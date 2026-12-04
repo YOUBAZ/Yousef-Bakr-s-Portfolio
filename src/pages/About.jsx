@@ -1,3 +1,5 @@
+import { useLayoutEffect, useRef, useState } from "react";
+import { Pause, Play } from "lucide-react";
 import { formatPeriod } from "../utils/formatPeriod";
 import Seo from "../components/Seo";
 import { siteMeta } from "../config/seo";
@@ -7,20 +9,27 @@ import {
   leadershipRoles,
   volunteering,
 } from "../data/experience";
+import GoldRule from "../components/GoldRule";
 import RoleList from "../components/RoleList";
-import {
-  Card,
-  PageHeader,
-  Section,
-  SectionHeader,
-  StackLine,
-  TextLink,
-} from "../components/ui";
+import { StackLine, TextLink } from "../components/ui";
+import { startAboutMotion, startLogoDrift } from "../components/about/motion";
 
 /**
- * Section 8: evidence before opinion. Each principle names a mechanism rather
- * than an adjective — the previous version described "experience intelligence"
- * and "measurable rigor", which cannot be checked.
+ * The About page, in the order of one reference (a studio's About): the
+ * position and the person, the experience as a table over a photograph, how
+ * the work is done, the organisations that run the software as two lines of
+ * logos moving opposite ways, and a gallery.
+ *
+ * The motion is THE ABOUT PAGE in index.css and components/about/motion.js:
+ * the title rises a letter at a time, blocks and rows rise as they enter the
+ * viewport, the logos drift (and can be pushed by hand, or stopped with a
+ * click), and a photograph takes its colour under the pointer. Without motion
+ * it is the same page, still.
+ */
+
+/**
+ * Evidence before opinion: each habit names a mechanism rather than an
+ * adjective.
  */
 const principles = [
   {
@@ -41,8 +50,8 @@ const principles = [
   },
 ];
 
-// Section 1 permits the stack in prose and in the About section, where it is a
-// searchable detail rather than a claim — never as a list on an asset.
+// The brand permits the stack in prose and on the About page, where it is a
+// searchable detail rather than a claim. Never as a list on an asset.
 const toolset = [
   "TypeScript",
   "NestJS",
@@ -55,9 +64,167 @@ const toolset = [
   "REST & GraphQL APIs",
 ];
 
+/* The organisations, in two lines: those I have built for or worked in, then
+   the community and volunteering ones. The marks are their owners' identities
+   and stay as they are. `fill` is a mark that brings its own ground and takes
+   the whole tile; `tone: "dark"` is a mark drawn in white; `cap` keeps a small
+   file at its own size; an entry with no `src` is set as its name, in type,
+   until its mark is added. */
+const LOGOS = "/images/about/logos";
+const builtFor = [
+  { name: "EduShift AI", src: `${LOGOS}/edushift-ai.png` },
+  { name: "MindShift MENA", src: `${LOGOS}/mindshift-mena.png` },
+  { name: "AutoBusiness", src: `${LOGOS}/autobusiness.jpg`, fill: true },
+  {
+    name: "MSP Tech Club, Capital University",
+    src: `${LOGOS}/msp-tech-club.png`,
+    fill: true,
+  },
+  {
+    name: "IEEE Helwan Student Branch",
+    src: `${LOGOS}/ieee-helwan.png`,
+    cap: 100,
+  },
+  { name: "RoboTech ASU", src: `${LOGOS}/robotech-asu.jpg`, fill: true },
+];
+const community = [
+  { name: "ALPHA ASU", src: `${LOGOS}/alpha-asu.png` },
+  {
+    name: "Global Entrepreneurship Festival",
+    src: `${LOGOS}/global-entrepreneurship-festival.webp`,
+  },
+  { name: "ASU Career Center", src: `${LOGOS}/asu-career-center.png` },
+  { name: "ALX", src: `${LOGOS}/alx.png`, tone: "dark" },
+  { name: "Ain Shams University", src: `${LOGOS}/ain-shams-university.png` },
+];
+const REPEATS = 2; // sets of logos per half of a line, so a line outruns any screen
+
+/* The gallery, in the reference's mosaic: a wide picture, a pair, a tall one
+   beside two, a pair. `at` is where each crop is taken from. */
+const PHOTOS = "/images/about/gallery";
+const gallery = [
+  {
+    src: `${PHOTOS}/festival-arch.jpg`,
+    alt: `${BRAND.name} under the entrance arch of the Global Entrepreneurship Festival`,
+    shape: "wide",
+    at: "50% 64%",
+  },
+  {
+    src: "/images/about/profile.jpg",
+    alt: `${BRAND.name} at an outdoor conference, holding a delegate badge`,
+    at: "50% 18%",
+  },
+  {
+    src: `${PHOTOS}/suit.jpg`,
+    alt: `${BRAND.name} in a dark suit`,
+    at: "50% 12%",
+  },
+  {
+    src: `${PHOTOS}/circuit-wall.jpg`,
+    alt: `${BRAND.name} in front of a wall with a circuit pattern`,
+    shape: "tall",
+    at: "50% 50%",
+  },
+  {
+    src: `${PHOTOS}/ai-everything-1.jpg`,
+    alt: `An illustrated portrait of ${BRAND.name} from AI Everything Middle East and Africa, February 2026`,
+    shape: "half",
+    at: "50% 30%",
+  },
+  {
+    src: `${PHOTOS}/ai-everything-2.jpg`,
+    alt: "A second illustrated portrait from the same event",
+    shape: "half",
+    at: "50% 26%",
+  },
+  {
+    src: `${PHOTOS}/headshot.jpg`,
+    alt: `${BRAND.name}, portrait`,
+    at: "50% 20%",
+  },
+  {
+    src: `${PHOTOS}/festival-crowd.jpg`,
+    alt: `${BRAND.name} at the Global Entrepreneurship Festival, delegates behind him`,
+    at: "50% 78%",
+  },
+];
+
+const two = (n) => String(n).padStart(2, "0");
+
+/* A section's name, with its number and a short note beside it. */
+const Title = ({ number, note, children }) => (
+  <div className="ybz-ab__title" data-reveal>
+    <h2>{children}</h2>
+    <p className="ybz-meta">
+      {two(number)}
+      {note ? ` · ${note}` : ""}
+    </p>
+  </div>
+);
+
+/* One line of logos. Two identical halves, so the loop has no seam. */
+const LogoLine = ({ logos, reverse = false }) => (
+  <div className="ybz-ab__line" data-reverse={reverse ? "" : undefined}>
+    <ul className="ybz-ab__track">
+      {Array.from({ length: REPEATS * 2 }, (_, set) =>
+        logos.map((logo) => (
+          <li
+            key={`${set}-${logo.name}`}
+            className="ybz-ab__tile"
+            data-copy={set > 0 ? "" : undefined}
+          >
+            <div
+              className="ybz-ab__mark"
+              data-fill={logo.fill ? "" : undefined}
+              data-tone={logo.tone}
+            >
+              {logo.src ? (
+                <img
+                  src={logo.src}
+                  alt=""
+                  loading="lazy"
+                  draggable="false"
+                  style={
+                    logo.cap
+                      ? { maxWidth: logo.cap, maxHeight: logo.cap }
+                      : undefined
+                  }
+                />
+              ) : (
+                <span>{logo.name}</span>
+              )}
+            </div>
+          </li>
+        ))
+      )}
+    </ul>
+  </div>
+);
 
 const About = () => {
-  const timeline = experienceTimeline;
+  const rootRef = useRef(null);
+  const driftRef = useRef(null);
+  const [stopped, setStopped] = useState(false);
+
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    const stopReveals = startAboutMotion(root);
+    const drift = startLogoDrift(
+      root.querySelector(".ybz-ab__trusted"),
+      setStopped
+    );
+    driftRef.current = drift;
+    return () => {
+      drift.destroy();
+      stopReveals();
+    };
+  }, []);
+
+  // The button does what a click on the lines does.
+  const toggleStopped = () => {
+    driftRef.current?.setStopped(!stopped);
+    setStopped(!stopped);
+  };
 
   const aboutSchema = [
     {
@@ -105,127 +272,227 @@ const About = () => {
         schema={aboutSchema}
       />
 
-      <PageHeader
-        eyebrow="About"
-        title={`${BRAND.role} at ${BRAND.employer}. Founder of SafeStay.`}
-      >
-        {/* Page grid: copy in columns 1–7, the portrait in 9–12. A narrower
-            portrait ends near where the copy ends, so no empty block opens up
-            beside it. */}
-        <div className="mt-10 grid gap-10 md:grid-cols-12 md:gap-x-6">
-          {/* Section 11's About copy, which is already written and on-voice. */}
-          <div className="space-y-4 md:col-span-7">
-            <p className="ybz-lede">
-              I build production software: APIs that carry real traffic,
-              front-ends that survive contact with real users, and the
-              boundaries between them.
+      <div className="ybz-ab" ref={rootRef}>
+        {/* The position and the person. */}
+        <section className="ybz-ab__about">
+          <header className="ybz-ab__top">
+            <h1 className="ybz-ab__head" aria-label="About">
+              {"About".split("").map((letter, i) => (
+                <span key={i} aria-hidden="true" style={{ "--i": i }}>
+                  {letter}
+                </span>
+              ))}
+            </h1>
+            <GoldRule className="ybz-ab__marker" />
+          </header>
+
+          <div className="ybz-ab__cols">
+            <p className="ybz-ab__note ybz-meta" data-reveal>
+              {BRAND.name}
+              <br />
+              {BRAND.role}
             </p>
-            <p className="ybz-body max-w-2xl">
-              Currently a software engineer at {BRAND.employer}, working
-              full-stack across {BRAND.stackShort}, and building SafeStay. Since
-              September 2025 I have been shipping, breaking and repairing systems
-              in production.
-            </p>
-            <p className="ybz-body max-w-2xl">
-              Each case study on this site walks through the decisions inside
-              one system: what it had to solve, what I chose, and what that
-              choice prevents. If you are hiring, the CV has the dates and the
-              details.
-            </p>
+
+            <div className="ybz-ab__content">
+              <div data-reveal style={{ "--i": 1 }}>
+                <p className="ybz-ab__label">Position</p>
+                <p className="ybz-ab__claim">
+                  {BRAND.role} at {BRAND.employer}.
+                  <br />
+                  Founder of SafeStay.
+                </p>
+                <p className="ybz-ab__sub">
+                  Engineering that earns its complexity.
+                </p>
+              </div>
+
+              <div className="ybz-ab__text" data-reveal style={{ "--i": 3 }}>
+                <p>
+                  I build production software: APIs that carry real traffic,
+                  front-ends that survive contact with real users, and the
+                  boundaries between them.
+                </p>
+                <p>
+                  Currently a software engineer at {BRAND.employer}, working
+                  full-stack across {BRAND.stackShort}, and building SafeStay.
+                  Since September 2025 I have been shipping, breaking and
+                  repairing systems in production.
+                </p>
+                <p>
+                  Each case study on this site walks through the decisions
+                  inside one system: what it had to solve, what I chose, and
+                  what that choice prevents. If you are hiring, the CV has the
+                  dates and the details.
+                </p>
+              </div>
+
+              <div className="ybz-ab__small" data-reveal style={{ "--i": 5 }}>
+                <StackLine items={toolset} />
+                <p className="ybz-source">
+                  Next on the list: .NET and MAUI, Spring Boot, and embedded
+                  firmware, chosen because they force different trade-offs than
+                  the ones I already know how to make.
+                </p>
+              </div>
+
+              <figure className="ybz-ab__portrait" data-reveal>
+                <img
+                  src="/images/about/profile.jpg"
+                  alt={BRAND.name}
+                  width="1280"
+                  height="1599"
+                />
+              </figure>
+            </div>
+          </div>
+        </section>
+
+        {/* The experience, as a table over a photograph. */}
+        <section className="ybz-ab__band" aria-labelledby="ab-experience">
+          <div className="ybz-ab__band-bg" aria-hidden="true" />
+          <div className="ybz-ab__cols">
+            <div className="ybz-ab__title" data-reveal>
+              <h2 id="ab-experience">Experience</h2>
+              <p className="ybz-meta">01 · Most recent first</p>
+            </div>
+
+            <div>
+              <dl className="ybz-ab__rows">
+                {experienceTimeline.map((entry) => (
+                  <div
+                    key={`${entry.title}-${entry.period}`}
+                    className="ybz-ab__row"
+                    data-reveal
+                  >
+                    <dt>
+                      {formatPeriod(entry.period)}
+                      <span>{entry.companyLabel}</span>
+                    </dt>
+                    <dd>
+                      {entry.role}
+                      <span>{entry.detail}</span>
+                      <span className="ybz-ab__row-source">{entry.source}</span>
+                      {entry.link && (
+                        <TextLink to={entry.link} className="mt-3">
+                          Read the case study
+                        </TextLink>
+                      )}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+
+              <details className="group pt-6" data-reveal>
+                <summary className="ybz-link min-h-11 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+                  <span className="group-open:hidden">
+                    Show leadership and volunteering (
+                    {leadershipRoles.length + volunteering.length} roles)
+                  </span>
+                  <span className="hidden group-open:inline">
+                    Hide leadership and volunteering
+                  </span>
+                </summary>
+                <div className="grid gap-8 pt-6 md:grid-cols-2">
+                  <RoleList
+                    eyebrow="Leadership and community"
+                    roles={leadershipRoles}
+                  />
+                  <RoleList eyebrow="Volunteering" roles={volunteering} />
+                </div>
+              </details>
+            </div>
+          </div>
+        </section>
+
+        {/* How the work is done. */}
+        <section className="ybz-ab__habits">
+          <div className="ybz-ab__cols">
+            <Title number={2} note="Four habits">
+              How I work
+            </Title>
+            <dl className="ybz-ab__rows">
+              {principles.map((principle, i) => (
+                <div
+                  key={principle.label}
+                  className="ybz-ab__row ybz-ab__row--habit"
+                  data-reveal
+                >
+                  <dt>
+                    {principle.label}
+                    <span>{two(i + 1)}</span>
+                  </dt>
+                  <dd>
+                    <span>{principle.copy}</span>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+
+        {/* The organisations: two lines of logos, moving opposite ways. */}
+        <section className="ybz-ab__trusted" aria-labelledby="ab-trusted">
+          <div className="ybz-ab__trusted-head">
+            <div className="ybz-ab__title" data-reveal>
+              <h2 id="ab-trusted">Trusted by</h2>
+              <p className="ybz-meta">
+                03 · Organisations I have built for, worked in or volunteered
+                with
+              </p>
+            </div>
+            <button
+              type="button"
+              className="ybz-ab__pause"
+              onClick={toggleStopped}
+              aria-pressed={stopped}
+            >
+              {stopped ? (
+                <Play size={16} strokeWidth={1.75} aria-hidden="true" />
+              ) : (
+                <Pause size={16} strokeWidth={1.75} aria-hidden="true" />
+              )}
+              {stopped ? "Play" : "Pause"}
+            </button>
           </div>
 
-          {/* One portrait, cropped to head and shoulders and set in grey, so
-              the background colour does not outshout the palette. */}
-          <Card
-            padded={false}
-            className="self-start overflow-hidden md:col-span-4 md:col-start-9"
-          >
-            <img
-              src="/images/about/profile.jpg"
-              alt={BRAND.name}
-              className="ybz-photo aspect-square w-full object-cover object-[50%_15%]"
-            />
-          </Card>
-        </div>
-      </PageHeader>
+          <ul className="sr-only">
+            {[...builtFor, ...community].map((logo) => (
+              <li key={logo.name}>{logo.name}</li>
+            ))}
+          </ul>
+          <div className="ybz-ab__lines" aria-hidden="true" data-reveal>
+            <LogoLine logos={builtFor} />
+            <LogoLine logos={community} reverse />
+          </div>
+          <p className="ybz-ab__hint ybz-meta" aria-hidden="true">
+            Drag or scroll sideways to push a line · click to stop
+          </p>
+        </section>
 
-
-      <Section>
-        <SectionHeader
-          eyebrow="How I work"
-          title="Four habits I build by."
-        />
-        <ol className="border-t border-edge">
-          {principles.map((principle, index) => (
-            <li
-              key={principle.label}
-              className="grid gap-3 border-b border-edge py-8 md:grid-cols-12 md:gap-x-6"
-            >
-              <div className="flex gap-4 md:col-span-3">
-                <p className="ybz-meta pt-1">
-                  {String(index + 1).padStart(2, "0")}
-                </p>
-                <h3 className="ybz-title">{principle.label}</h3>
-              </div>
-              <p className="ybz-body md:col-span-7">{principle.copy}</p>
-            </li>
-          ))}
-        </ol>
-      </Section>
-
-      <Section tone="raised" className="border-b-0">
-        <div className="grid gap-6 lg:grid-cols-12">
-          <Card className="space-y-8 lg:col-span-7">
-            <p className="ybz-eyebrow">Timeline</p>
-            <ol className="space-y-6">
-              {timeline.map((entry) => (
-                <li
-                  key={`${entry.title}-${entry.period}`}
-                  className="border-l border-edge pl-5"
-                >
-                  <p className="ybz-meta">{formatPeriod(entry.period)}</p>
-                  <h3 className="ybz-title mt-2">{entry.title}</h3>
-                  <p className="ybz-body mt-2">{entry.detail}</p>
-                  <p className="ybz-source mt-3">{entry.source}</p>
-                  {entry.link && (
-                    <TextLink to={entry.link} className="mt-3">
-                      Read the case study
-                    </TextLink>
-                  )}
-                </li>
-              ))}
-            </ol>
-            <details className="group border-t border-edge pt-6">
-              <summary className="ybz-link min-h-11 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-                <span className="group-open:hidden">
-                  Show leadership and volunteering (
-                  {leadershipRoles.length + volunteering.length} roles)
-                </span>
-                <span className="hidden group-open:inline">
-                  Hide leadership and volunteering
-                </span>
-              </summary>
-              <div className="grid gap-8 pt-6 md:grid-cols-2">
-                <RoleList
-                  eyebrow="Leadership and community"
-                  roles={leadershipRoles}
+        {/* The gallery. */}
+        <section className="ybz-ab__gallery" aria-labelledby="ab-gallery">
+          <Title number={4} note="Events and portraits">
+            <span id="ab-gallery">Gallery</span>
+          </Title>
+          <ul className="ybz-ab__grid">
+            {gallery.map((photo) => (
+              <li
+                key={photo.src}
+                className="ybz-ab__photo"
+                data-shape={photo.shape}
+                data-reveal
+              >
+                <img
+                  src={photo.src}
+                  alt={photo.alt}
+                  loading="lazy"
+                  style={{ objectPosition: photo.at }}
                 />
-                <RoleList eyebrow="Volunteering" roles={volunteering} />
-              </div>
-            </details>
-          </Card>
-
-          <Card className="space-y-6 self-start lg:col-span-5">
-            <p className="ybz-eyebrow">Toolset</p>
-            <StackLine items={toolset} className="text-sm leading-7" />
-            <p className="ybz-body border-t border-edge pt-6">
-              Next on the list: .NET and MAUI, Spring Boot, and embedded
-              firmware — chosen because they force different trade-offs than the
-              ones I already know how to make.
-            </p>
-          </Card>
-        </div>
-      </Section>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
     </>
   );
 };
