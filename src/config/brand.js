@@ -1,6 +1,6 @@
 /**
  * Identity strings, mirrored from the brand kit's single source:
- *   brand-kit/brand.json (v3.0)
+ *   brand-kit/brand.json (v3.2)
  *
  * brand-kit/BRAND.md section 1 keeps these facts in exactly one place. This
  * module is that one place for the site. If a fact changes, change it in

@@ -1,6 +1,6 @@
 # Design system
 
-How the portfolio is built. `brand-kit/BRAND.md` (v3.1) decides colour, type and
+How the portfolio is built. `brand-kit/BRAND.md` (v3.2) decides colour, type and
 identity; this file decides how the site applies them. If the two disagree,
 BRAND.md wins and this file is wrong.
 

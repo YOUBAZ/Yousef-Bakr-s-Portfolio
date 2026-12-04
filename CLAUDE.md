@@ -1,6 +1,6 @@
 # CLAUDE.md — Yousef Bakr
 
-Read `brand-kit/BRAND.md` (v3.1) before producing anything. `brand-kit/brand.json`
+Read `brand-kit/BRAND.md` (v3.2) before producing anything. `brand-kit/brand.json`
 has the exact values; never guess a hex. Only `brand.json` is in git (the site needs
 it); the rest of `brand-kit/` is a local folder, rebuilt with
 `brand-kit/tools/build_kit.py`. The v2.4 kit is retired and deleted.
@@ -24,12 +24,12 @@ it); the rest of `brand-kit/` is a local folder, rebuilt with
 - Keep rank off the page: not "junior", not "senior". Describe the work.
 
 ## Colour
-- Light is the default: paper `#F4F3EF`, ink `#15171B`. Dark: `#121417` and `#ECEBE6`.
+- Light is the default: paper `#F3F5F8`, ink `#10141B`. Dark: `#0E1218` and `#E8ECF2`.
   Never pure black or white.
-- One signal colour: `#D2481C` (light) / `#E2582B` (dark). Graphics only: the Merge Y
+- One signal colour: `#1D4ED8` (light) / `#4C82F7` (dark). Graphics only: the Merge Y
   branch, markers, key-figure rules. About 5% of a composition at most.
-- **Signal is never body text on paper** (4.0:1). For signal as text use
-  `--ybz-accent-type` (`#A8360E` light, `#EE7A52` dark).
+- **Signal is never body text.** It is the graphics colour. For signal as text use
+  `--ybz-accent-type` (`#1A3FB0` light, `#7BA4FA` dark).
 - Signal is never a fill behind text. No gradients, glows, glass or purple.
 - Links are ink with an underline that turns signal on hover. No separate link colour.
 - Never introduce a colour outside `brand-kit/brand.json`.
