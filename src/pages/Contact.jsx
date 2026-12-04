@@ -32,7 +32,11 @@ const Contact = () => {
      to the top, where the sheet turns over to the receipt. */
   const sent = Boolean(form.sent);
   useEffect(() => {
-    if (sent) scrollToY(0);
+    if (!sent) return undefined;
+    // A frame later: a scroll made just before the send (the button brought
+    // into view by the keyboard) has been seen by then.
+    const frame = requestAnimationFrame(() => scrollToY(0));
+    return () => cancelAnimationFrame(frame);
   }, [sent]);
 
   /* The tiles lean towards the pointer while it is over them. */

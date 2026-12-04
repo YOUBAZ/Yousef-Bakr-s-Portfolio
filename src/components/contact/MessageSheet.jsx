@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import { BRAND } from "../../config/brand";
 import { prefersReducedMotion } from "../../utils/scroll";
@@ -8,17 +8,23 @@ import { PROMPTS } from "./useContactForm";
 /**
  * The message as a sheet: a spec sheet standing beside the form that fills in
  * as the form is written. It has two faces. A change of subject turns it over
- * to the other face, set for that subject; sending turns it over to a receipt
- * of what went out. The row for the field in focus carries the signal marker,
- * the sheet leans a little towards the pointer, and the world's Merge Y behind
- * it turns to the field being written (the "letter" pose, link.lookX/lookY).
+ * to the other face, set for that subject. The row for the field in focus
+ * carries the signal marker, the sheet leans a little towards the pointer,
+ * and the world's Merge Y beside it turns to the field being written (the
+ * "letter" pose, link.lookX/lookY).
+ *
+ * Sending plays one scene (SendScene): the sheet folds in three, goes into an
+ * envelope in the shape of a paper plane, and the plane flies off; a receipt
+ * of what went out then arrives where the sheet stood.
  *
  * It is a picture of the form, hidden from assistive tech: everything on it
  * is in the form. Styles: THE CONTACT PAGE in index.css. Under reduced motion
- * it stands still and changes face at once.
+ * it stands still, changes face at once and nothing flies.
  */
 
 const LEAN = 5; // degrees the sheet leans towards the pointer, at most
+const SCENE = 3800; // ms from the fold to the receipt, as in index.css
+const AWAY = [-0.2, 0.5]; // where the Y looks while the plane leaves
 /* Where the Y looks for each field, in radians: up for the first field, down
    for the last, and always round towards the form. */
 const LOOK = {
@@ -101,6 +107,51 @@ Face.propTypes = {
   field: PropTypes.string,
 };
 
+/* The sheet, cut in three along its folds: each third shows its own part of
+   the message and has a blank back. The middle third is the one the others
+   fold onto. */
+const Third = ({ part, row, message, children }) => (
+  <div className="ybz-ct__third" data-part={part}>
+    <div className="ybz-ct__cut">
+      <div className="ybz-ct__whole" style={{ "--row": row }}>
+        <Face
+          side="a"
+          view={{ topic: message.topic, sent: null }}
+          data={message}
+        />
+      </div>
+    </div>
+    {part !== "mid" && <span className="ybz-ct__back" />}
+    {children}
+  </div>
+);
+Third.propTypes = {
+  part: PropTypes.string.isRequired,
+  row: PropTypes.number.isRequired,
+  message: PropTypes.object.isRequired,
+  children: PropTypes.node,
+};
+
+/* What sending looks like: the message folds in three, goes into an envelope
+   in the shape of a paper plane, and the plane flies. The timeline is CSS
+   (ybz-ct-* keyframes); this is only the parts. */
+const SendScene = ({ message }) => (
+  <div className="ybz-ct__send">
+    <div className="ybz-ct__plane">
+      <span className="ybz-ct__keel" />
+      <span className="ybz-ct__wing" data-side="l" />
+      <span className="ybz-ct__wing" data-side="r" />
+    </div>
+    <div className="ybz-ct__packet">
+      <Third part="mid" row={1} message={message}>
+        <Third part="foot" row={2} message={message} />
+        <Third part="top" row={0} message={message} />
+      </Third>
+    </div>
+  </div>
+);
+SendScene.propTypes = { message: PropTypes.object.isRequired };
+
 const same = (a, b) => a.topic === b.topic && a.sent === b.sent;
 
 const MessageSheet = ({ form, field }) => {
@@ -117,27 +168,47 @@ const MessageSheet = ({ form, field }) => {
       { topic, sent },
     ],
   }));
-  useEffect(() => {
+  useLayoutEffect(() => {
     const view = { topic, sent };
+    const flies = Boolean(sent) && !prefersReducedMotion();
     setFlip((before) => {
-      if (same(before.faces[before.turns % 2], view)) return before;
-      const turns = before.turns + 1;
+      const showing = before.turns % 2;
+      if (same(before.faces[showing], view)) return before;
       const faces = [...before.faces];
+      // Sent: the scene carries the message off, and the receipt arrives on
+      // the same face, without a turn.
+      if (flies && !before.faces[showing].sent) {
+        faces[showing] = view;
+        return { turns: before.turns, faces };
+      }
+      const turns = before.turns + 1;
       faces[turns % 2] = view;
       return { turns, faces };
     });
   }, [topic, sent]);
 
-  /* The Y turns to the field being written. */
+  /* The send scene: what was sent, for as long as the scene runs. */
+  const [sending, setSending] = useState(null);
+  useLayoutEffect(() => {
+    if (!sent || prefersReducedMotion()) {
+      setSending(null);
+      return undefined;
+    }
+    setSending(sent);
+    const timer = window.setTimeout(() => setSending(null), SCENE);
+    return () => window.clearTimeout(timer);
+  }, [sent]);
+
+  /* The Y turns to the field being written, and after the plane as it goes. */
   useEffect(() => {
-    const [x, y] = (!sent && LOOK[field]) || [0, 0];
+    const [x, y] = sending ? AWAY : (!sent && LOOK[field]) || [0, 0];
     link.lookX = x;
     link.lookY = y;
     return () => {
       link.lookX = 0;
       link.lookY = 0;
     };
-  }, [field, sent]);
+  }, [field, sent, sending]);
 
   /* The lean: eased towards the pointer, written straight to the stage. */
   useEffect(() => {
@@ -173,19 +244,26 @@ const MessageSheet = ({ form, field }) => {
   }, []);
 
   return (
-    <div className="ybz-ct__doc" aria-hidden="true">
+    <div
+      className="ybz-ct__doc"
+      aria-hidden="true"
+      data-scene={sending ? "send" : undefined}
+    >
       <div className="ybz-ct__stage" ref={stageRef}>
         <div className="ybz-ct__lean">
           <div className="ybz-ct__sheet" style={{ "--turn": flip.turns }}>
             <Face side="a" view={flip.faces[0]} data={data} field={field} />
             <Face side="b" view={flip.faces[1]} data={data} field={field} />
           </div>
+          {sending && <SendScene message={sending} />}
         </div>
       </div>
       <p className="ybz-meta ybz-ct__note">
-        {sent
-          ? "The receipt of what was sent"
-          : "What is sent, as it is written · the sheet turns over when the subject changes"}
+        {sending
+          ? "On its way"
+          : sent
+            ? "The receipt of what was sent"
+            : "What is sent, as it is written · the sheet turns over when the subject changes"}
       </p>
     </div>
   );
