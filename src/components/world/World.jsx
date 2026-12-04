@@ -276,7 +276,7 @@ const World = () => {
         <nav aria-label="Chapters" className="ybz-ruler">
           {chapters.map((label, index) => (
             <button
-              key={label}
+              key={`${label}-${index}`}
               type="button"
               onClick={() => goTo(index)}
               aria-current={index === active ? "step" : undefined}

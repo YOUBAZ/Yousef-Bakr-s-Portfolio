@@ -618,8 +618,10 @@ main{ counter-reset: ybz-section; }
    line, a cover that lies flat as the reading starts and the next article
    turning in at its close; the Contact page (THE CONTACT PAGE) has a sheet
    that leans and turns over, and tiles that lean under the pointer. On the
-   first visit the world plays an intro (THE INTRO). Under
-   prefers-reduced-motion there is no intro and nothing turns or flies.
+   first visit the world plays an intro (THE INTRO) and the page then moves
+   down through every page by itself, once (THE TOUR). Under
+   prefers-reduced-motion there is no intro, no tour and nothing turns or
+   flies.
    ========================================================================== */
 
 @keyframes ybz-fade-up {
@@ -2363,6 +2365,70 @@ main{
     transform .9s var(--ybz-ease) calc(var(--i, 0) * 90ms);
 }
 .ybz-ct[data-live] [data-reveal][data-in]{ opacity: 1; transform: none; }
+
+/* ==========================================================================
+   THE TOUR
+   The first visit (components/tour): every page under the last, and the page
+   moving down through them by itself until it hands over on the home page.
+   The tour only moves the scroll; the pages are the real ones.
+
+   - the bar is a strip on the bottom edge: where the tour is, pause, skip,
+     and a hairline that fills with the distance covered
+   - each page after the first opens under a strip that names it
+   - html[data-tour="play"] while it runs, "leave" for the fade out
+
+   Not played under prefers-reduced-motion, for a deep link, or twice.
+   ========================================================================== */
+
+.ybz-tour__page{ position: relative; counter-reset: ybz-section; }
+.ybz-tour__wait{ min-height: 100svh; }
+.ybz-tour__mark{
+  display: flex; gap: 1rem; align-items: baseline;
+  margin: 0 var(--ybz-edge-x); padding: .875rem 0;
+  border-top: 1px solid var(--ybz-mid);
+  font-family: var(--ybz-mono); font-size: .75rem; line-height: 1.4; color: var(--ybz-muted);
+  font-variant-numeric: tabular-nums;
+}
+.ybz-tour__mark > span:last-child{ color: var(--ybz-bone); }
+
+.ybz-tour__bar{
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  min-height: 3rem; padding: .375rem max(1.5rem, calc((100vw - 72rem) / 2));
+  background: var(--ybz-ink); border-top: 1px solid var(--ybz-edge);
+}
+.ybz-tour__line{ position: absolute; left: 0; right: 0; top: -1px; height: 2px; }
+.ybz-tour__line > span{
+  display: block; height: 100%; background: var(--ybz-bone);
+  transform: scaleX(0); transform-origin: 0 50%;
+}
+.ybz-tour__where{
+  display: flex; gap: .875rem; align-items: baseline; min-width: 0;
+  font-family: var(--ybz-mono); font-size: .75rem; line-height: 1.4; color: var(--ybz-muted);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.ybz-tour__name{ color: var(--ybz-bone); overflow: hidden; text-overflow: ellipsis; }
+.ybz-tour__actions{ display: flex; gap: .5rem; flex: none; }
+.ybz-tour__button{
+  display: inline-flex; align-items: center; gap: .5rem;
+  min-height: 2.25rem; padding: 0 .75rem;
+  font-size: .8125rem; font-weight: 500; color: var(--ybz-bone);
+  border: 1px solid var(--ybz-mid); border-radius: var(--ybz-r-md);
+  transition: border-color var(--ybz-dur-fast) var(--ybz-ease);
+}
+.ybz-tour__button:hover{ border-color: var(--ybz-bone); }
+@media (max-width: 479.98px){
+  .ybz-tour__where > span:first-child{ display: none; }
+  .ybz-tour__button{ padding: 0 .625rem; }
+}
+
+/* While it runs the bar is the page's one fixed control. */
+html[data-tour] .ybz-ruler,
+html[data-tour] [aria-label="Back to top"]{ display: none; }
+html[data-tour] footer{ padding-bottom: 3rem; }
+#main{ transition: opacity .32s var(--ybz-ease); }
+html[data-tour="leave"] #main,
+html[data-tour="leave"] footer{ opacity: 0; }
 
 /* ==========================================================================
    THE CASE STUDY

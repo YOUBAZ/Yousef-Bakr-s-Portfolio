@@ -49,6 +49,7 @@ does not exist, add it here first.
 | `World` | The persistent layer behind every page (`components/world`): one fixed WebGL canvas that outlives route changes, with the 3D Merge Y (BRAND.md section 5) and a lattice of crosshairs. A page declares chapters with `data-world="<pose>"` on its sections, `data-chapter="<label>"` for the chapter ruler and `data-world-span` for a longer move; the Y eases from pose to pose as chapters pass, and turns once on its way into the work. Poses are in `worldScene.js`: side by side with the copy from 1280px, above it below. Pages without chapters get the lattice and, from 1280px, the mark in the right of the page header, which leaves with the header. Colours are read from the tokens. Decoration: `aria-hidden`, no pointer events, absent without WebGL |
 | Intro | With `World`, once per visit, on Home: the page waits about 1.5s while the Y's construction drawing draws itself, the slogan is typed under it in mono and the mark fills in. Any scroll, tap or key ends it; a missing scene ends it after 3s. Not played under reduced motion |
 | Chapter ruler | With `World`: a tick per labelled chapter on the left edge from 1280px, the current one longer and (from 1440px) named. Each tick is a button |
+| Tour | The first visit (`components/tour`, mounted by `Pages` in `App.jsx`): after the intro, every page is in the document, one under the last (Home, Projects, CV, About, Writing, Contact), and the page moves down through them by itself at 0.7 of a viewport a second, about a minute. The pages are the real ones; the tour only moves the scroll. A strip on the bottom edge names the page it is passing, fills a hairline with the distance covered, and has Pause and Skip the tour; each page after the first opens under a strip with its number and name. The wheel, the keys or a dragged scrollbar push the page and the drift carries on from there; it holds while a finger or the mouse button is down; the space bar, or starting to use a control on a page, pauses it. It ends at the bottom of the last page, on Skip, on Escape or on a link: the site fades to the home page at its top, on `/`. It plays once (`localStorage`), only for a reader who arrives on `/`, never under reduced motion and never for a crawler; `/?tour=1` plays it again. While it runs only the home page writes the document head, and the chapter ruler and the back-to-top button are hidden |
 | `OrbitWorks` | Home's first two chapters on one pinned stage (`components/orbit`). The way in (110svh of scroll): the claim fades, the Y turns to the centre, a giant "Work" in the hairline tone crosses behind it, and the cards arrive from beyond the frame. The orbit (190svh): every project and post as a card on a globe in CSS 3D, 40 cards on five rings, each a real button, around the Y at its core; scroll turns it once, drag turns it by hand, a click or Enter brings a card forward and opens it, arrow keys step, Esc or scrolling on closes. Cards are the generated covers at 480px (`npm run thumbs:build`), opaque while they face the reader |
 | `CaseStudy` | The page for a full case study (`components/casestudy`; a project with a brief or headline figures). The product's screen, or its diagram, is pinned behind the opening in greyscale under a veil of the ground, and the copy scrolls over it. The title stands in line boxes in the lower left and settles into place; small type sits on chips of the ground, so nothing is set straight on the picture. Then the claim and brief, the figures in corner brackets, the decisions as rows that arrive from the left and the right, the features as a hairline grid whose cells answer the pointer, the Lighthouse run and the stack. The other projects sit on one row that the page's scroll moves sideways from 1024px (below that it scrolls by hand), under a slow line of type in the hairline tone. At the close the Merge Y is a window onto the product in full colour and opens until the picture fills the frame (BRAND.md section 5). The title is the one heading set above the type scale (up to 112px). Earlier builds keep the short page in `pages/ProjectDetail.jsx`. Without motion it is the same content in the same order, flat |
 | `StatementStage` | A page's opening as a stage (`components/stage`), used on Projects. The section's name is a large word drawn by its outline in the muted tone, each letter's stroke running round it once; the page's claim (the h1) is set line by line, each line rising 8px as an ink box sweeps in behind it from the left; a short paragraph fades in after them. From 1280px the world's Merge Y stands in the middle (pose `vision`) and the stage is pinned for 70svh, then the copy fades and the Y turns away (pose `leave`). The entrance is time-based and plays once on load; scroll only drives the exit. Below 1280px it is a page header. Under reduced motion nothing is pinned or fades |
@@ -120,7 +121,7 @@ does not exist, add it here first.
 - **Motion.** `--ybz-ease`; 150ms feedback, 420ms entrance. Transition colour,
   border, background, opacity, transform by name — never `transition-all`. No hover
   lift, no glow, no scale on hover, no scroll-linked motion, no loops. One entrance
-  per page, in `PageHeader`, and a 420ms opacity fade of the route. Eleven
+  per page, in `PageHeader`, and a 420ms opacity fade of the route. Twelve
   exceptions, where the motion is the content: `World` (the intro, and the Merge
   Y following the chapters), `OrbitWorks` (the way in, and the globe turning
   with scroll and drifting), `SystemHero` (its camera follows scroll and its
@@ -139,11 +140,13 @@ does not exist, add it here first.
   leans with the pointer and re-forms for a topic), an article (a reading
   line, a cover that lies flat with the scroll and the next article's cover
   turning in once) and the Contact page (a sheet that leans with the pointer
-  and turns over, and tiles that lean under it). Only `ProjectSlides`
-  redirects the scroll, and only for a wheel or trackpad: it carries the page
-  to the next slide, and leaves a jump (the End key, a dragged scrollbar)
-  alone. Under
-  `prefers-reduced-motion` there is no intro and nothing turns or flies: the Y
+  and turns over, and tiles that lean under it) and the first-visit tour
+  (the page moves down through every page by itself, once). Only
+  `ProjectSlides` redirects the scroll, and only for a wheel or trackpad: it
+  carries the page to the next slide, and leaves a jump (the End key, a
+  dragged scrollbar) alone. Only the tour moves the scroll without the
+  reader, and any push from the reader is kept. Under
+  `prefers-reduced-motion` there is no intro, no tour and nothing turns or flies: the Y
   jumps between front-facing stills, the stage cross-fades, a case study is
   laid out flat with a still window, the slideshow is a flat list, and the
   CV is still sheets, a flat list and a grid of certificates, the Writing
