@@ -1,4 +1,5 @@
 import PropTypes from "prop-types";
+import { fresh } from "../../config/brand";
 
 /**
  * A generated cover (brand-kit/tools/build_covers.py) in the active theme.
@@ -15,7 +16,7 @@ const GENERATED = /^\/images\/(blog|projects)\/[^/]+(?<!-dark)\.png$/;
 const CoverImage = ({ src, alt, className = "", fallback }) => {
   const onError = fallback
     ? (e) => {
-        if (!e.currentTarget.src.endsWith(fallback)) e.currentTarget.src = fallback;
+        if (!e.currentTarget.src.includes(fallback)) e.currentTarget.src = fresh(fallback);
       }
     : undefined;
 
@@ -29,22 +30,22 @@ const CoverImage = ({ src, alt, className = "", fallback }) => {
   return (
     <>
       <img
-        src={src}
+        src={fresh(src)}
         alt={alt}
         className={`ybz-only-light ${className}`}
         loading="lazy"
         onError={onError}
       />
       <img
-        src={dark}
+        src={fresh(dark)}
         alt={alt}
         className={`ybz-only-dark ${className}`}
         loading="lazy"
         onError={
           darkFallback
             ? (e) => {
-                if (!e.currentTarget.src.endsWith(darkFallback))
-                  e.currentTarget.src = darkFallback;
+                if (!e.currentTarget.src.includes(darkFallback))
+                  e.currentTarget.src = fresh(darkFallback);
               }
             : undefined
         }
