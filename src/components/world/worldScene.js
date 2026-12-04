@@ -133,6 +133,9 @@ const POSES = {
     // the claim to its right. It turns once as it leaves.
     vision: { ...MARK, x: 0.12, y: 0.04, s: 0.6, rx: 0.1, ry: -0.45, sway: 1 },
     leave: { ...AWAY, grid: 0.45 },
+    // The CV's opening (components/cv/Sheets): the Y stands between the copy
+    // and the sheets, half behind them.
+    sheets: { ...MARK, x: 0.13, y: 0.02, s: 0.56, rx: 0.08, ry: -0.42, sway: 0.8 },
     // High in the viewport: the footer rises under it at the end of the page.
     outro: {
       ...MARK,
@@ -196,6 +199,7 @@ const POSES = {
     // Below 1280px the opening stage is a flat header with no room for it.
     vision: { ...HIDDEN, grid: 0.45 },
     leave: { ...HIDDEN, grid: 0.45 },
+    sheets: { ...HIDDEN, grid: 0.45 },
     outro: {
       ...MARK,
       x: 0,

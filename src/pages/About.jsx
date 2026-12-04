@@ -12,7 +12,7 @@ import {
 import GoldRule from "../components/GoldRule";
 import RoleList from "../components/RoleList";
 import { StackLine, TextLink } from "../components/ui";
-import { startAboutMotion } from "../components/about/motion";
+import { startAboutMotion, startLogoDrift } from "../components/about/motion";
 
 /**
  * The About page, in the order of one reference (a studio's About): the
@@ -22,8 +22,9 @@ import { startAboutMotion } from "../components/about/motion";
  *
  * The motion is THE ABOUT PAGE in index.css and components/about/motion.js:
  * the title rises a letter at a time, blocks and rows rise as they enter the
- * viewport, the logos drift, and a photograph takes its colour under the
- * pointer. Without motion it is the same page, still.
+ * viewport, the logos drift (and can be pushed by hand, or stopped with a
+ * click), and a photograph takes its colour under the pointer. Without motion
+ * it is the same page, still.
  */
 
 /**
@@ -63,11 +64,14 @@ const toolset = [
   "REST & GraphQL APIs",
 ];
 
-/* Organisations running software built for them. The marks are their owners'
-   identities and stay as they are; `fill` is a mark that brings its own
-   ground and takes the whole tile. */
+/* The organisations, in two lines: those I have built for or worked in, then
+   the community and volunteering ones. The marks are their owners' identities
+   and stay as they are. `fill` is a mark that brings its own ground and takes
+   the whole tile; `tone: "dark"` is a mark drawn in white; `cap` keeps a small
+   file at its own size; an entry with no `src` is set as its name, in type,
+   until its mark is added. */
 const LOGOS = "/images/about/logos";
-const trusted = [
+const builtFor = [
   { name: "EduShift AI", src: `${LOGOS}/edushift-ai.png` },
   { name: "MindShift MENA", src: `${LOGOS}/mindshift-mena.png` },
   { name: "AutoBusiness", src: `${LOGOS}/autobusiness.jpg`, fill: true },
@@ -76,8 +80,24 @@ const trusted = [
     src: `${LOGOS}/msp-tech-club.png`,
     fill: true,
   },
+  {
+    name: "IEEE Helwan Student Branch",
+    src: `${LOGOS}/ieee-helwan.png`,
+    cap: 100,
+  },
+  { name: "RoboTech ASU", src: `${LOGOS}/robotech-asu.jpg`, fill: true },
 ];
-const REPEATS = 3; // sets of logos per half of a line, so a line outruns any screen
+const community = [
+  { name: "ALPHA ASU", src: `${LOGOS}/alpha-asu.png` },
+  {
+    name: "Global Entrepreneurship Festival",
+    src: `${LOGOS}/global-entrepreneurship-festival.webp`,
+  },
+  { name: "ASU Career Center", src: `${LOGOS}/asu-career-center.png` },
+  { name: "ALX", src: `${LOGOS}/alx.png`, tone: "dark" },
+  { name: "Ain Shams University", src: `${LOGOS}/ain-shams-university.png` },
+];
+const REPEATS = 2; // sets of logos per half of a line, so a line outruns any screen
 
 /* The gallery, in the reference's mosaic: a wide picture, a pair, a tall one
    beside two, a pair. `at` is where each crop is taken from. */
@@ -144,17 +164,36 @@ const Title = ({ number, note, children }) => (
 
 /* One line of logos. Two identical halves, so the loop has no seam. */
 const LogoLine = ({ logos, reverse = false }) => (
-  <div className="ybz-ab__line" data-reverse={reverse || undefined}>
+  <div className="ybz-ab__line" data-reverse={reverse ? "" : undefined}>
     <ul className="ybz-ab__track">
       {Array.from({ length: REPEATS * 2 }, (_, set) =>
         logos.map((logo) => (
           <li
             key={`${set}-${logo.name}`}
             className="ybz-ab__tile"
-            data-copy={set > 0 || undefined}
-            data-fill={logo.fill || undefined}
+            data-copy={set > 0 ? "" : undefined}
           >
-            <img src={logo.src} alt="" loading="lazy" draggable="false" />
+            <div
+              className="ybz-ab__mark"
+              data-fill={logo.fill ? "" : undefined}
+              data-tone={logo.tone}
+            >
+              {logo.src ? (
+                <img
+                  src={logo.src}
+                  alt=""
+                  loading="lazy"
+                  draggable="false"
+                  style={
+                    logo.cap
+                      ? { maxWidth: logo.cap, maxHeight: logo.cap }
+                      : undefined
+                  }
+                />
+              ) : (
+                <span>{logo.name}</span>
+              )}
+            </div>
           </li>
         ))
       )}
@@ -164,9 +203,28 @@ const LogoLine = ({ logos, reverse = false }) => (
 
 const About = () => {
   const rootRef = useRef(null);
-  const [paused, setPaused] = useState(false);
+  const driftRef = useRef(null);
+  const [stopped, setStopped] = useState(false);
 
-  useLayoutEffect(() => startAboutMotion(rootRef.current), []);
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    const stopReveals = startAboutMotion(root);
+    const drift = startLogoDrift(
+      root.querySelector(".ybz-ab__trusted"),
+      setStopped
+    );
+    driftRef.current = drift;
+    return () => {
+      drift.destroy();
+      stopReveals();
+    };
+  }, []);
+
+  // The button does what a click on the lines does.
+  const toggleStopped = () => {
+    driftRef.current?.setStopped(!stopped);
+    setStopped(!stopped);
+  };
 
   const aboutSchema = [
     {
@@ -372,46 +430,43 @@ const About = () => {
           </div>
         </section>
 
-        {/* Who runs the software: two lines of logos, moving opposite ways. */}
-        <section
-          className="ybz-ab__trusted"
-          data-paused={paused || undefined}
-          aria-labelledby="ab-trusted"
-        >
+        {/* The organisations: two lines of logos, moving opposite ways. */}
+        <section className="ybz-ab__trusted" aria-labelledby="ab-trusted">
           <div className="ybz-ab__trusted-head">
             <div className="ybz-ab__title" data-reveal>
               <h2 id="ab-trusted">Trusted by</h2>
               <p className="ybz-meta">
-                03 · Organisations running software I built
+                03 · Organisations I have built for, worked in or volunteered
+                with
               </p>
             </div>
             <button
               type="button"
               className="ybz-ab__pause"
-              onClick={() => setPaused((value) => !value)}
-              aria-pressed={paused}
+              onClick={toggleStopped}
+              aria-pressed={stopped}
             >
-              {paused ? (
+              {stopped ? (
                 <Play size={16} strokeWidth={1.75} aria-hidden="true" />
               ) : (
                 <Pause size={16} strokeWidth={1.75} aria-hidden="true" />
               )}
-              {paused ? "Play" : "Pause"}
+              {stopped ? "Play" : "Pause"}
             </button>
           </div>
 
           <ul className="sr-only">
-            {trusted.map((logo) => (
+            {[...builtFor, ...community].map((logo) => (
               <li key={logo.name}>{logo.name}</li>
             ))}
           </ul>
           <div className="ybz-ab__lines" aria-hidden="true" data-reveal>
-            <LogoLine logos={trusted} />
-            <LogoLine
-              logos={[...trusted.slice(2), ...trusted.slice(0, 2)]}
-              reverse
-            />
+            <LogoLine logos={builtFor} />
+            <LogoLine logos={community} reverse />
           </div>
+          <p className="ybz-ab__hint ybz-meta" aria-hidden="true">
+            Drag or scroll sideways to push a line · click to stop
+          </p>
         </section>
 
         {/* The gallery. */}

@@ -1,34 +1,34 @@
-import { Download, ExternalLink } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { ArrowRight, Download, ExternalLink } from "lucide-react";
 import Seo from "../components/Seo";
+import GoldRule from "../components/GoldRule";
 import { siteMeta } from "../config/seo";
 import { BRAND } from "../config/brand";
-import {
-  experienceTimeline,
-  leadershipRoles,
-  volunteering,
-} from "../data/experience";
-import RoleList from "../components/RoleList";
-import CertificatesSection from "../components/CertificatesSection";
-import {
-  Button,
-  PageHeader,
-  Section,
-  SectionHeader,
-  TextLink,
-} from "../components/ui";
+import { Button } from "../components/ui";
+import { startAboutMotion } from "../components/about/motion";
+import Sheets from "../components/cv/Sheets";
+import Timeline from "../components/cv/Timeline";
+import CertificateRing from "../components/cv/CertificateRing";
 
 const pdfSrc = "/images/CV/Yousef-Bakr-CV.pdf";
 /* Page renders written by `npm run cv:build`. Update the count if the CV's
    length changes; the build prints it. */
 const cvPages = ["/images/CV/page-1.png", "/images/CV/page-2.png"];
-const pad = (n) => String(n).padStart(2, "0");
 
 /**
- * This page used to assert "40+ product launches", a cloud-architect title,
- * team leadership, and an appendix of KPI snapshots and compliance workflows.
- * None of it had a source, and section 8 does not allow a claim the reader
- * cannot check. The PDF is the evidence; the page's job is to hand it over,
- * not to summarise it more generously than it reads.
+ * The CV as a record to move through, in four parts (THE CV PAGE in
+ * index.css):
+ *
+ *   the document   the PDF's own pages as two sheets standing in 3D, with the
+ *                  download one click away (cv/Sheets)
+ *   the record     every role on one axis, newest first, read at a line while
+ *                  the rail beside it keeps the place (cv/Timeline)
+ *   certificates   the scans on a ring that is turned by hand (cv/CertificateRing)
+ *   the close      the question, and the download again
+ *
+ * The page states nothing the PDF and data/experience.js do not: the PDF is
+ * the evidence, and the page's job is to hand it over and let it be read, not
+ * to summarise it more generously than it reads.
  */
 const inside = [
   "Experience, with the product and the scope of each role",
@@ -37,7 +37,30 @@ const inside = [
   "Certifications, each linked to its issuer",
 ];
 
+const Actions = () => (
+  <>
+    <Button href={pdfSrc} download icon={Download} iconPosition="start">
+      Download PDF
+    </Button>
+    <Button
+      href={pdfSrc}
+      variant="secondary"
+      icon={ExternalLink}
+      iconPosition="start"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      Open in a new tab
+    </Button>
+  </>
+);
+
 const Cv = () => {
+  const rootRef = useRef(null);
+
+  // The entrance and the blocks that rise as they enter: the About page's.
+  useEffect(() => startAboutMotion(rootRef.current), []);
+
   const resumeSchema = [
     {
       "@type": "DigitalDocument",
@@ -76,7 +99,7 @@ const Cv = () => {
   ];
 
   return (
-    <>
+    <div className="ybz-cv" ref={rootRef} data-world-end="off">
       <Seo
         title="CV"
         description={`Curriculum vitae for ${BRAND.name}, ${BRAND.role}. View in the browser or download the PDF.`}
@@ -85,107 +108,77 @@ const Cv = () => {
         schema={resumeSchema}
       />
 
-      <PageHeader
-        eyebrow="CV"
-        title="The record, without the adjectives."
-        lede="Two pages. Read it in the browser or take the PDF into a review. Anything in it that needs a source has one."
-        actions={
-          <>
-            <Button href={pdfSrc} download icon={Download} iconPosition="start">
-              Download PDF
-            </Button>
-            <Button
-              href={pdfSrc}
-              variant="secondary"
-              icon={ExternalLink}
-              iconPosition="start"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Open in a new tab
-            </Button>
-          </>
-        }
-      />
-
-      {/* What the PDF holds, set as three ruled columns rather than cards. */}
-      <Section tone="raised">
-        <div className="grid gap-10 md:grid-cols-3">
-          <div className="space-y-4 border-t border-edge pt-6">
-            <p className="ybz-eyebrow">What&apos;s inside</p>
-            <ul className="ybz-body space-y-3">
+      {/* The document. */}
+      <section className="ybz-cv__open" data-world="sheets" data-chapter="CV">
+        <div className="ybz-cv__lead">
+          <p className="ybz-eyebrow ybz-cv__rise">CV</p>
+          <h1 className="ybz-display-1 ybz-cv__rise" style={{ "--i": 1 }}>
+            The record, without the adjectives.
+          </h1>
+          <GoldRule className="ybz-cv__rise" />
+          <p className="ybz-lede ybz-cv__rise" style={{ "--i": 2 }}>
+            Two pages. Read it in the browser or take the PDF into a review.
+            Anything in it that needs a source has one.
+          </p>
+          <div className="ybz-cv__actions ybz-cv__rise" style={{ "--i": 3 }}>
+            <Actions />
+          </div>
+          <div className="ybz-cv__inside ybz-cv__rise" style={{ "--i": 4 }}>
+            <p className="ybz-meta">What is inside</p>
+            <ul>
               {inside.map((item) => (
-                <li key={item} className="flex items-start gap-3">
-                  <span
-                    className="mt-3 h-px w-4 shrink-0"
-                    style={{ background: "var(--ybz-muted)" }}
-                    aria-hidden="true"
-                  />
-                  {item}
-                </li>
+                <li key={item}>{item}</li>
               ))}
             </ul>
           </div>
+        </div>
+        <div className="ybz-cv__rise" style={{ "--i": 2 }}>
+          <Sheets pages={cvPages} pdf={pdfSrc} name={BRAND.name} />
+        </div>
+      </section>
 
-          <div className="border-t border-edge pt-6">
-            <RoleList eyebrow="Experience" roles={experienceTimeline} compact />
-          </div>
+      {/* The record. */}
+      <Timeline />
 
-          <div className="space-y-8 border-t border-edge pt-6">
-            <RoleList
-              eyebrow="Leadership and community"
-              roles={leadershipRoles}
-              compact
-            />
-            <RoleList eyebrow="Volunteering" roles={volunteering} compact />
+      {/* The certificates. */}
+      <CertificateRing />
+
+      {/* The close. */}
+      <section
+        className="ybz-cv__close"
+        data-world="quiet"
+        data-chapter="Next"
+        data-reveal
+      >
+        <div className="ybz-cv__title">
+          <h2>Next</h2>
+          <p className="ybz-meta">03 · After the record</p>
+        </div>
+        <div>
+          <p className="ybz-cv__claim">
+            If the CV raises a question, ask it directly.
+          </p>
+          <p className="ybz-lede">
+            The interesting part of a CV is usually the decision behind a line
+            on it, and that does not fit in a bullet.
+          </p>
+          <div className="ybz-cv__actions">
+            <Button to="/contact" icon={ArrowRight}>
+              Contact
+            </Button>
+            <Button
+              href={pdfSrc}
+              download
+              variant="secondary"
+              icon={Download}
+              iconPosition="start"
+            >
+              Download PDF
+            </Button>
           </div>
         </div>
-      </Section>
-
-      {/* The CV's own pages, rendered by scripts/build-cv.mjs, side by side on
-          the page grid. No browser PDF viewer: its toolbar is a block of
-          someone else's chrome in the middle of the page. */}
-      <Section>
-        <div className="grid gap-8 md:grid-cols-12 md:gap-x-6">
-          {cvPages.map((src, i) => (
-            <figure key={src} className="md:col-span-6">
-              <a
-                href={pdfSrc}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="block border border-mid transition-colors duration-150 hover:border-bone"
-              >
-                <img
-                  src={src}
-                  alt={`${BRAND.name} CV, page ${i + 1} of ${cvPages.length}`}
-                  width="992"
-                  height="1404"
-                  loading="lazy"
-                  className="block h-auto w-full"
-                />
-              </a>
-              <figcaption className="ybz-meta mt-3">
-                Page {pad(i + 1)} of {pad(cvPages.length)}
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-        <TextLink href={pdfSrc} className="mt-8">
-          Open the PDF
-        </TextLink>
-      </Section>
-
-      <CertificatesSection tone="raised" />
-
-      <Section>
-        <SectionHeader
-          eyebrow="Next"
-          title="If the CV raises a question, ask it directly."
-          lede="The interesting part of a CV is usually the decision behind a line on it, and that does not fit in a bullet."
-        />
-        <Button to="/contact">Contact</Button>
-      </Section>
-    </>
+      </section>
+    </div>
   );
 };
 
