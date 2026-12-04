@@ -180,7 +180,8 @@ export const startRing = (stage, { onFront, onPick }) => {
   };
   const stepBy = (by) => {
     if (!count) return;
-    const from = glide === null ? Math.round(-spin / step) : Math.round(-glide / step);
+    const from =
+      glide === null ? Math.round(-spin / step) : Math.round(-glide / step);
     glide = -(from + by) * step;
     push = 0;
     run();

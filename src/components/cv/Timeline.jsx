@@ -115,7 +115,9 @@ const Timeline = () => {
       <div className="ybz-cv__rail">
         <div className="ybz-cv__title">
           <h2 id="cv-record">The record</h2>
-          <p className="ybz-meta">01 · {two(records.length)} roles on one axis</p>
+          <p className="ybz-meta">
+            01 · {two(records.length)} roles on one axis
+          </p>
         </div>
 
         <div className="ybz-cv__filters" role="group" aria-label="Show">
@@ -123,7 +125,7 @@ const Timeline = () => {
             <button
               key={option.id}
               type="button"
-              className="ybz-cv__filter"
+              className="ybz-filter"
               aria-pressed={kind === option.id}
               onClick={() => {
                 chosen.current = option.id !== kind;
@@ -146,8 +148,8 @@ const Timeline = () => {
           <div className="ybz-cv__readout" aria-hidden="true">
             <p className="ybz-figure">{formatPeriod(current.period)}</p>
             <p className="ybz-meta">
-              {two(Math.min(active, shown.length - 1) + 1)} / {two(shown.length)}{" "}
-              · {labelOf(current.kind)}
+              {two(Math.min(active, shown.length - 1) + 1)} /{" "}
+              {two(shown.length)} · {labelOf(current.kind)}
             </p>
           </div>
         )}

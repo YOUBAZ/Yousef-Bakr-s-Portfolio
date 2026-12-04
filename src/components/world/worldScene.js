@@ -66,8 +66,11 @@ const FRONT = DEPTH / 2 + 0.004;
    solid, branch   how filled the main line and the branch are (0 is paper)
    construct       how present the construction drawing is
    alpha  the whole Y;  grid  the crosshair lattice behind it
-   sway   how much it idles;  follow  how much it leans with the globe */
+   sway   how much it idles;  follow  how much it leans with the globe
+   gain   how much it grows along a walk towards it (link.near)
+   look   how much it turns to what the page points at (link.lookX, lookY) */
 const TURN = -Math.PI * 2;
+const NEAR_GAIN = 1.2; // how much larger the Y is at the end of a walk to it
 const HIDDEN = {
   x: 1.5,
   y: 0,
@@ -81,6 +84,8 @@ const HIDDEN = {
   grid: 0,
   sway: 0,
   follow: 0,
+  gain: 0,
+  look: 0,
 };
 const MARK = {
   solid: 1,
@@ -89,6 +94,8 @@ const MARK = {
   alpha: 1,
   grid: 0.8,
   follow: 0,
+  gain: 0,
+  look: 0,
 };
 const AWAY = { ...HIDDEN, ry: TURN - 0.8 };
 
@@ -135,7 +142,40 @@ const POSES = {
     leave: { ...AWAY, grid: 0.45 },
     // The CV's opening (components/cv/Sheets): the Y stands between the copy
     // and the sheets, half behind them.
-    sheets: { ...MARK, x: 0.13, y: 0.02, s: 0.56, rx: 0.08, ry: -0.42, sway: 0.8 },
+    sheets: {
+      ...MARK,
+      x: 0.13,
+      y: 0.02,
+      s: 0.56,
+      rx: 0.08,
+      ry: -0.42,
+      sway: 0.8,
+    },
+    // The writing index (components/writing/Corridor): the Y stands at the
+    // far end of the line of pages and grows as the reader nears it
+    // (link.near).
+    corridor: {
+      ...MARK,
+      x: 0.2,
+      y: 0.44,
+      s: 0.15,
+      rx: 0.08,
+      ry: -0.42,
+      sway: 0.6,
+      gain: 1,
+    },
+    // The Contact page: beside the sheet the message is written on. It turns
+    // to the field in focus (link.lookX, link.lookY).
+    letter: {
+      ...MARK,
+      x: 0.77,
+      y: 0.1,
+      s: 0.32,
+      rx: 0.08,
+      ry: -0.42,
+      sway: 0.6,
+      look: 1,
+    },
     // High in the viewport: the footer rises under it at the end of the page.
     outro: {
       ...MARK,
@@ -200,6 +240,8 @@ const POSES = {
     vision: { ...HIDDEN, grid: 0.45 },
     leave: { ...HIDDEN, grid: 0.45 },
     sheets: { ...HIDDEN, grid: 0.45 },
+    corridor: { ...HIDDEN, grid: 0.45 },
+    letter: { ...HIDDEN, grid: 0.45 },
     outro: {
       ...MARK,
       x: 0,
@@ -445,6 +487,9 @@ export function createWorldScene(canvas, { reducedMotion }) {
     pointerX: 0,
     pointerY: 0,
     easedX: 0,
+    near: 0, // link.near, lookX and lookY, eased
+    lookX: 0,
+    lookY: 0,
     easedY: 0,
     time: 0,
     last: 0,
@@ -514,12 +559,18 @@ export function createWorldScene(canvas, { reducedMotion }) {
 
     mark.visible = pose.alpha > 0.01;
     mark.position.set(pose.x * halfWidth, pose.y * HALF_HEIGHT, 0);
-    mark.scale.setScalar(pose.s * HALF_HEIGHT);
+    mark.scale.setScalar(
+      pose.s * HALF_HEIGHT * (1 + state.near * NEAR_GAIN * pose.gain)
+    );
     // At the globe's core it leans with the globe, never as far as its back.
     mark.rotation.set(
-      pose.rx + state.easedY * 0.05 + link.tilt * 0.5 * pose.follow,
+      pose.rx +
+        state.easedY * 0.05 +
+        state.lookX * pose.look +
+        link.tilt * 0.5 * pose.follow,
       pose.ry +
         idle +
+        state.lookY * pose.look +
         state.easedX * 0.08 +
         Math.sin(link.spin) * 0.42 * pose.follow,
       0
@@ -602,6 +653,9 @@ export function createWorldScene(canvas, { reducedMotion }) {
       state.time += dt;
     } else if (reducedMotion || state.first) {
       Object.assign(state.current, state.target);
+      state.near = link.near;
+      state.lookX = link.lookX;
+      state.lookY = link.lookY;
       state.first = false;
     } else {
       state.time += dt;
@@ -610,6 +664,9 @@ export function createWorldScene(canvas, { reducedMotion }) {
         state.current[key] += (state.target[key] - state.current[key]) * k;
       state.easedX += (state.pointerX - state.easedX) * (1 - Math.exp(-dt * 4));
       state.easedY += (state.pointerY - state.easedY) * (1 - Math.exp(-dt * 4));
+      state.near += (link.near - state.near) * k;
+      state.lookX += (link.lookX - state.lookX) * (1 - Math.exp(-dt * 4));
+      state.lookY += (link.lookY - state.lookY) * (1 - Math.exp(-dt * 4));
     }
 
     draw();

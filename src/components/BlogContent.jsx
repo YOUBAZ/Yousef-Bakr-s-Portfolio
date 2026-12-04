@@ -1,3 +1,4 @@
+import { memo } from "react";
 import ReactMarkdown from "react-markdown";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import remarkGfm from "remark-gfm";
@@ -67,10 +68,27 @@ const brandSyntaxTheme = {
   italic: { fontStyle: "italic" },
 };
 
+/* A section heading's text, and the name its link uses (#building-a-service). */
+const textOf = (node) =>
+  Array.isArray(node)
+    ? node.map(textOf).join("")
+    : typeof node === "string" || typeof node === "number"
+      ? String(node)
+      : textOf(node?.props?.children ?? "");
+const nameOf = (children) =>
+  textOf(children)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "") || undefined;
+
 /**
- * Blog content component for rendering markdown with custom styling
+ * Blog content component for rendering markdown with custom styling.
+ *
+ * Memoised: the article page keeps state of its own (the section being read),
+ * and the renderers below are new functions on every render, so without this
+ * every state change would rebuild the whole article.
  */
-const BlogContent = ({ content }) => {
+const BlogContent = memo(function BlogContent({ content }) {
   return (
     <div className="max-w-none">
       <ReactMarkdown
@@ -84,7 +102,12 @@ const BlogContent = ({ content }) => {
             </h1>
           ),
           h2: ({ children }) => (
-            <h2 className="ybz-display-2 mb-4 mt-12 first:mt-0">{children}</h2>
+            <h2
+              id={nameOf(children)}
+              className="ybz-display-2 mb-4 mt-12 first:mt-0"
+            >
+              {children}
+            </h2>
           ),
           h3: ({ children }) => (
             <h3 className="mb-3 mt-8 text-xl font-semibold leading-snug text-bone">
@@ -155,10 +178,6 @@ const BlogContent = ({ content }) => {
                     style={brandSyntaxTheme}
                     language={language}
                     PreTag="div"
-                    wrapperStyle={{
-                      border: "none",
-                      outline: "none",
-                    }}
                     customStyle={{
                       margin: 0,
                       padding: "1.25rem",
@@ -276,7 +295,7 @@ const BlogContent = ({ content }) => {
       </ReactMarkdown>
     </div>
   );
-};
+});
 
 BlogContent.propTypes = {
   content: PropTypes.string.isRequired,

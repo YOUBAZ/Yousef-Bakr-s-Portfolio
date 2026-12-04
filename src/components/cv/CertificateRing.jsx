@@ -136,7 +136,7 @@ const Ring = () => {
             <button
               key={name}
               type="button"
-              className="ybz-cv__filter"
+              className="ybz-filter"
               aria-pressed={category === name}
               onClick={() => setCategory(name)}
             >
@@ -155,11 +155,7 @@ const Ring = () => {
 
       {error && <p className="ybz-body ybz-cv__certs-note">{error}</p>}
 
-      <div
-        className="ybz-cv__stage"
-        ref={stageRef}
-        aria-hidden="true"
-      >
+      <div className="ybz-cv__stage" ref={stageRef} aria-hidden="true">
         <ul className="ybz-cv__ring">
           {all.map((cert) => (
             <li

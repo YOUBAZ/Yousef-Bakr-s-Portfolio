@@ -11,4 +11,11 @@ export const link = {
       is (0 to 1) and where it is on its pass (1 right, -1 left). */
   word: 0,
   wordX: 0,
+  /** How far along a walk towards the Y the page is, 0 to 1: the Y grows as
+      the reader nears it (the corridor of writing). */
+  near: 0,
+  /** A turn added to the pose, in radians, so the Y can look at something:
+      the field in focus on the Contact page. */
+  lookX: 0,
+  lookY: 0,
 };
