@@ -1,4 +1,4 @@
-import { BRAND } from "./brand";
+import { BRAND, fresh } from "./brand";
 
 export const siteMeta = {
   siteName: "Yousef Bakr",
@@ -8,7 +8,7 @@ export const siteMeta = {
   locale: "en_US",
   siteLanguage: "en",
   // The generated OG card, not a portrait. BRAND.md section 17, issue 2.
-  ogImage: "/og-1200x630-light.png",
+  ogImage: fresh("/og-1200x630-light.png"),
   profileImage: "/images/about/profile.jpg",
   twitterHandle: BRAND.x,
   contactEmail: BRAND.email,

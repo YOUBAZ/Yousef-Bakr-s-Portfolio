@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import PropTypes from "prop-types";
 import GoldRule from "../GoldRule";
+import { fresh } from "../../config/brand";
 import { ClosingCta, CoverImage, Section, SectionHeader } from "../ui";
 import { FigureValue } from "../ui/Figure";
 import { LighthouseScores, LinkButtons, StackNotes } from "./parts";
@@ -32,12 +33,12 @@ const STILL_WINDOW = mergeYPath(6);
 /* A generated cover: the 480px copy on a 1x screen, the full one above it. */
 const Cover = ({ src }) => {
   const sources = (path) =>
-    `${path.replace("/images/", "/images/thumbs/")} 480w, ${path} 2560w`;
+    `${fresh(path.replace("/images/", "/images/thumbs/"))} 480w, ${fresh(path)} 2560w`;
   const dark = src.replace(/\.png$/, "-dark.png");
   return (
     <>
       <img
-        src={src}
+        src={fresh(src)}
         srcSet={sources(src)}
         sizes="(min-width: 1440px) 27rem, (min-width: 640px) 30vw, 17rem"
         alt=""
@@ -46,7 +47,7 @@ const Cover = ({ src }) => {
         draggable="false"
       />
       <img
-        src={dark}
+        src={fresh(dark)}
         srcSet={sources(dark)}
         sizes="(min-width: 1440px) 27rem, (min-width: 640px) 30vw, 17rem"
         alt=""

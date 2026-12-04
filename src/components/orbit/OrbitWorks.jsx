@@ -4,6 +4,7 @@ import { ArrowDown, ArrowLeft, ArrowRight, X } from "lucide-react";
 import CoverImage from "../ui/CoverImage";
 import StackLine from "../ui/StackLine";
 import TextLink from "../ui/TextLink";
+import { fresh } from "../../config/brand";
 import { prefersReducedMotion } from "../../utils/scroll";
 import { link } from "../world/link.js";
 
@@ -65,14 +66,14 @@ const Face = ({ src }) => {
     <>
       {/* Lazy, so the copy for the other theme, which CSS hides, is never fetched. */}
       <img
-        src={thumb}
+        src={fresh(thumb)}
         alt=""
         className="ybz-only-light"
         loading="lazy"
         draggable="false"
       />
       <img
-        src={thumb.replace(/\.png$/, "-dark.png")}
+        src={fresh(thumb.replace(/\.png$/, "-dark.png"))}
         alt=""
         className="ybz-only-dark"
         loading="lazy"

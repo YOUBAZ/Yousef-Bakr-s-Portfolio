@@ -14,6 +14,15 @@
  *   any location in a descriptor — see LOCATION_RULE below
  */
 
+import kit from "../../brand-kit/brand.json";
+
+/**
+ * The address of a picture generated from the palette (a cover, its small
+ * copy, a diagram). The file keeps its name when the palette changes, so the
+ * brand version rides along: a browser holding the old picture asks again.
+ */
+export const fresh = (path) => `${path}?v=${kit.version}`;
+
 export const BRAND = {
   name: "Yousef Bakr",
   role: "Software Engineer",

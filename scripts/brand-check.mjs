@@ -161,6 +161,26 @@ for (const file of files) {
   });
 }
 
+// Icons and the social card keep their file names when the palette changes,
+// so their addresses carry the brand version. A stale one means a browser may
+// go on showing the old picture.
+for (const rel of SCAN_FILES) {
+  readFileSync(join(ROOT, rel), "utf8")
+    .split("\n")
+    .forEach((line, i) => {
+      for (const [, version] of line.matchAll(/\?v=([\w.]+)/g)) {
+        if (version !== KIT.version) {
+          problems.push({
+            at: `${rel}:${i + 1}`,
+            kind: "version",
+            detail: `?v=${version} is not the brand.json version (${KIT.version})`,
+            line,
+          });
+        }
+      }
+    });
+}
+
 if (problems.length === 0) {
   console.log("brand-check: clean — colour, identity and location all hold.");
   process.exit(0);
