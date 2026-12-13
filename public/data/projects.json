@@ -343,9 +343,11 @@
     {
       "id": "msp-tech-club",
       "title": "MSP Tech Club system",
-      "summary": "Public site and invite-only member system for MSP Tech Club, Capital University. Permission-based RBAC blocks privilege escalation and always keeps one active president. Registration locks the event row, promotes the waitlist and issues QR tickets scanned at the door.",
+      "summary": "Public site and invite-only member system for MSP Tech Club, Capital University. Permission-based RBAC blocks privilege escalation and always keeps one active president. Registration locks the event row, promotes the waitlist and issues QR tickets scanned at the door. The same dashboard runs interviews, media, newsletters and club points.",
       "tech": [
         "Next.js",
+        "React",
+        "TypeScript",
         "NestJS",
         "PostgreSQL",
         "Drizzle ORM",
@@ -363,13 +365,20 @@
       "status": "In production",
       "brief": "The club ran on a static site and spreadsheets. The board needed invite-only accounts with real roles, events with capacity and a waitlist, and a way to check attendees in at the door, without giving every board member every permission.",
       "features": [
-        "Public pages: committees, team, media albums and events",
+        "Public pages: home, committees, team, media gallery, events calendar and contact",
+        "Invite-only member portal with password setup and reset, and a profile page per member",
+        "Configurable roles and permissions over the club's hierarchy",
+        "One dashboard for members, committees, events, media, newsletters, contacts, interviews and club points",
         "Event registration without an account, with a QR ticket sent by email",
-        "Capacity limits with an automatic waitlist",
-        "Door check-in by scanning the QR ticket from the dashboard",
         "Custom registration forms per event",
-        "Invite-only accounts with configurable roles and permissions",
-        "Contact inbox, newsletter subscribers and daily reminder emails"
+        "Capacity limits with an automatic waitlist",
+        "Door check-in by scanning the QR ticket, and reminder emails before each event",
+        "Interview scheduling: open time slots that candidates book",
+        "Media albums managed from the dashboard, with photo storage limits and external video links",
+        "Club points and a member ranking",
+        "Find Your Path: an assessment that recommends a committee",
+        "Contact inbox, newsletter subscribers and email campaigns",
+        "Rate limiting, login lockouts, encrypted SMTP and optional Cloudflare Turnstile"
       ],
       "decisions": [
         {
@@ -407,7 +416,7 @@
         }
       ],
       "users": null,
-      "stackProse": "Next.js 15 on the front, NestJS 11 on the API, PostgreSQL on Neon through Drizzle ORM, both deployed on Vercel with a scheduled job for reminders.",
+      "stackProse": "Next.js 15 and React 19 in TypeScript with Tailwind CSS on the front, NestJS 11 on the API, PostgreSQL through Drizzle ORM with migrations applied at boot. It runs locally on Docker Compose or PGlite. The front end and the API deploy separately on Vercel, with Neon for PostgreSQL and a scheduled job for reminders.",
       "lighthouse": {
         "version": "12.8.2",
         "url": "https://msp-helwan.vercel.app/",
