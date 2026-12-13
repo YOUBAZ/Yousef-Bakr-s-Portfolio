@@ -80,11 +80,6 @@ const builtFor = [
     src: `${LOGOS}/msp-tech-club.png`,
     fill: true,
   },
-  {
-    name: "IEEE Helwan Student Branch",
-    src: `${LOGOS}/ieee-helwan.png`,
-    cap: 100,
-  },
   { name: "RoboTech ASU", src: `${LOGOS}/robotech-asu.jpg`, fill: true },
 ];
 const community = [

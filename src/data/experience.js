@@ -17,22 +17,11 @@ export const experienceTimeline = [
     title: "TechOps Director · MSP Tech Club, Capital University",
     role: "TechOps Director",
     detail:
-      "Runs technical operations for the club. Built its public site and member system: permission-based roles, event registration with a waitlist, and QR check-in at the door.",
+      "Runs technical operations for the club. Built its public site and member system: permission-based roles, event registration with QR tickets and check-in at the door, interview booking, newsletters and a points ranking.",
     source: "msp-helwan.vercel.app · Next.js · NestJS · PostgreSQL",
     companyLabel: "MSP Tech Club",
     companyLogo: "/images/projects/MSP-Tech-Club.jpeg",
     link: "/projects/msp-tech-club",
-    current: true,
-  },
-  {
-    period: "09/2026 — present",
-    title: "Software Engineer – Webmaster · IEEE Helwan Student Branch",
-    role: "Software Engineer – Webmaster",
-    detail:
-      "Building the branch's central web system, bringing every chapter onto one platform, with per-chapter dashboards tracking events, milestones and committee KPIs.",
-    source: "IEEE Helwan Student Branch, 2026–",
-    companyLabel: "IEEE Helwan Student Branch",
-    companyLogo: "/images/about/IEEE-Helwan-Logo.png",
     current: true,
   },
   {
