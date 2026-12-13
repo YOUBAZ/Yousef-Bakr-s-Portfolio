@@ -48,6 +48,12 @@ social/
 # Brand discovery notes for AI tools: private positioning answers. Local only.
 .agents/
 
+# AI tooling on this machine: installed agent skills (the files sit in .agents/,
+# linked from .claude/skills/), their lock file, and Claude Code's worktrees.
+# The site does not build from any of it.
+.claude/
+skills-lock.json
+
 # Retired v2.4 kit, kept out of the repo if it is ever restored locally.
 v5/
 
