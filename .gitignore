@@ -41,6 +41,10 @@ dist-ssr
 brand-kit/*
 !brand-kit/brand.json
 
+# Social media work: posts, videos, images, elements, recordings and the
+# scripts that build them. One local folder, never published with the site.
+social/
+
 # Brand discovery notes for AI tools: private positioning answers. Local only.
 .agents/
 
