@@ -11,7 +11,12 @@ import {
 import GoldRule from "../GoldRule";
 import { Button, CoverImage, StackLine } from "../ui";
 import { FigureValue } from "../ui/Figure";
-import { prefersReducedMotion, scrollToY } from "../../utils/scroll";
+import {
+  addWheelGuard,
+  prefersReducedMotion,
+  scrollToY,
+  wheelTail,
+} from "../../utils/scroll";
 
 /**
  * The projects as a slideshow, one project to a screen, after the reference's
@@ -19,7 +24,11 @@ import { prefersReducedMotion, scrollToY } from "../../utils/scroll";
  * angle on the left with its copy on the right, and the page's scroll turns
  * one board away as the next swings in. With a wheel or trackpad the page is
  * carried from slide to slide, so one push of the wheel is one project; under
- * a finger it scrolls freely and the nearer slide is on stage.
+ * a finger it scrolls freely and the nearer slide is on stage. One push means
+ * one swipe too: a trackpad goes on sending a swipe's momentum after the
+ * fingers have left it, and what is left of the swipe that took a slide is
+ * not allowed to take the next one. The up and down arrow keys step a slide
+ * each.
  *
  * Every slide is in the document all the time, in order, so a reader who
  * tabs or uses a screen reader reaches all of them; a slide that takes focus
@@ -37,7 +46,7 @@ const HEADER = 64;
 const minHeight = () => (window.innerWidth >= 1024 ? 680 : 600);
 const PUSH = 0.1; // of a step: how far the page must move to change slide
 const CATCH = 0.4; // of the viewport: how near the slides take the page
-const GLIDE = 1; // seconds the page takes to reach a slide
+const GLIDE = 1; // seconds the page takes to cross from one slide to the next
 const FAST = 160; // px between two scroll events: above this it is a jump
 const IDLE = 160; // ms without scroll before a small push is taken back
 
@@ -193,6 +202,7 @@ const ProjectSlides = ({ projects, chapter }) => {
     let lastY = window.scrollY;
     let frame = 0;
     let idle = 0;
+    const tail = wheelTail();
 
     const start = () =>
       root.getBoundingClientRect().top + window.scrollY - HEADER;
@@ -226,9 +236,41 @@ const ProjectSlides = ({ projects, chapter }) => {
       flung = false;
       glideTo = stopOf(rested);
       show(rested);
-      if (Math.abs(glideTo - window.scrollY) < 2) return;
+      const far = Math.abs(glideTo - window.scrollY);
+      if (far < 2) return;
       gliding = true;
-      scrollToY(glideTo, { lock: true, duration: GLIDE });
+      tail.spend(Math.sign(glideTo - window.scrollY));
+      // A short way back to a slide is a short glide, so the wheel is not
+      // held for a second over a few pixels.
+      const step = travel() / (count - 1);
+      scrollToY(glideTo, {
+        lock: true,
+        duration: GLIDE * clamp(far / step, 0.4, 1),
+      });
+    };
+
+    /* What is left of a swipe that has taken its slide is swallowed, until the
+       wheel stops or is pushed again; a wheel that is still being turned goes
+       on to the next slide (wheelTail in utils/scroll.js). */
+    const momentum = (event) => {
+      if (!live || !settles.matches || outside) tail.reset();
+      return !tail.spent(event, gliding);
+    };
+
+    /* The arrow keys move the page by less than it takes to change slide, so
+       on their own they would only nudge it and be taken back. */
+    const onKey = (event) => {
+      const way =
+        event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0;
+      if (!way || !live || !settles.matches || outside) return;
+      if (event.defaultPrevented || event.altKey || event.ctrlKey) return;
+      if (event.metaKey || event.shiftKey) return;
+      if (event.target.closest?.("input, textarea, select, [contenteditable]"))
+        return;
+      const next = rested + way;
+      if (next < 0 || next > count - 1) return; // off the end: the page scrolls on
+      event.preventDefault();
+      glide(next);
     };
 
     const steer = () => {
@@ -324,7 +366,9 @@ const ProjectSlides = ({ projects, chapter }) => {
       glide(target);
     };
 
+    const unguard = addWheelGuard(momentum);
     list.addEventListener("focusin", onFocus);
+    window.addEventListener("keydown", onKey);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", measure);
     measure();
@@ -333,7 +377,9 @@ const ProjectSlides = ({ projects, chapter }) => {
     return () => {
       cancelAnimationFrame(frame);
       clearTimeout(idle);
+      unguard();
       list.removeEventListener("focusin", onFocus);
+      window.removeEventListener("keydown", onKey);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", measure);
       root.removeAttribute("data-live");

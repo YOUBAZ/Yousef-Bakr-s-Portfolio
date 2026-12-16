@@ -5,7 +5,7 @@ import PropTypes from "prop-types";
 import GoldRule from "../GoldRule";
 import { Button, CoverImage, StackLine } from "../ui";
 import { formatDate } from "../../utils/blogUtils";
-import { prefersReducedMotion, scrollToY } from "../../utils/scroll";
+import { addRest, prefersReducedMotion, scrollToY } from "../../utils/scroll";
 import { link } from "../world/link";
 
 /**
@@ -13,12 +13,16 @@ import { link } from "../world/link";
  * depth, each a page with its cover on it. The page's scroll is the walk. The
  * page in front passes the camera and the next one arrives, and the copy
  * beside the line (date, read time, title, summary, topics, link) changes with
- * it. Each page holds still for a stretch of scroll before the next one moves,
- * so the line rests on an article more often than between two.
+ * it. Each page holds still for a short stretch of scroll before the next one
+ * moves, and the line never stands between two: a reader who lets go while
+ * one page is passing is carried on to the article they were heading for
+ * (utils/scroll.js). The wheel is paced here, so a hard push walks the line
+ * and does not jump it.
  *
- * The page scrolls as it always does: nothing here holds or redirects it. The
- * arrows, the rail and a click on a page further back move the page to an
- * article; a topic takes the other pages out of the line. The line leans a
+ * Nothing holds the wheel. The up and down arrow keys step an article each;
+ * the arrows on the page, the rail and a click on a page further back move
+ * the page to an article; a topic takes the other pages out of the
+ * line. The line leans a
  * little with the pointer, and the world's Merge Y stands at its far end and
  * grows as the reader nears it (the "corridor" pose, link.near).
  *
@@ -29,7 +33,7 @@ import { link } from "../world/link";
 
 const HEADER = 64;
 const HOLD = 0.45; // steps of scroll the last page keeps the stage
-const REST = 0.3; // of a step, at each end of it, where the line holds still
+const REST = 0.08; // of a step, at each end of it, where the line holds still
 const LEAN = 2.4; // degrees the line leans towards the pointer, at most
 const TOPICS = 6;
 const minHeight = () => (window.innerWidth >= 1024 ? 640 : 600);
@@ -119,6 +123,45 @@ const Corridor = ({ posts, chapter }) => {
     };
     goRef.current = go;
 
+    /* Between two articles is no place to stand. The page goes to the nearer
+       one; a push that did not get far from the article it left still goes on
+       to the next, unless the reader was already turning back. */
+    const unrest = addRest((y, way, from) => {
+      if (!on || step <= 0 || count < 2) return null;
+      const top = root.getBoundingClientRect().top + window.scrollY - HEADER;
+      const steps = (y - top) / step;
+      if (steps <= 0 || steps >= count - 1) return null;
+      const part = steps - Math.floor(steps);
+      // On an article, but off its centre: nothing shows, and from the centre
+      // the next push always counts the same.
+      if (part <= REST || part >= 1 - REST)
+        return { y: top + Math.round(steps) * step, base: 0.3 };
+      const left = clamp(Math.round((from - top) / step), 0, count - 1);
+      const out = Math.sign(steps - left);
+      let slot = Math.round(steps);
+      if (slot === left && way === out) slot = left + out;
+      return { y: top + clamp(slot, 0, count - 1) * step, per: 0.6 / step };
+    });
+
+    /* An arrow key moves the page by less than it takes to leave an article,
+       so on the line each press steps one article. */
+    const onKey = (event) => {
+      const way =
+        event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0;
+      if (!way || !on || step <= 0 || count < 2) return;
+      if (event.defaultPrevented || event.altKey || event.ctrlKey) return;
+      if (event.metaKey || event.shiftKey) return;
+      if (event.target.closest?.("input, textarea, select, [contenteditable]"))
+        return;
+      const top = root.getBoundingClientRect().top + window.scrollY - HEADER;
+      const steps = (window.scrollY - top) / step;
+      if (steps < -0.02 || steps > count - 0.98) return; // not on the line
+      const next = Math.round(steps) + way;
+      if (next < 0 || next > count - 1) return; // off its end: the page scrolls on
+      event.preventDefault();
+      go(next);
+    };
+
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
     };
@@ -173,12 +216,15 @@ const Corridor = ({ posts, chapter }) => {
 
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
+    window.addEventListener("keydown", onKey);
     root.addEventListener("focusin", onFocus);
     pin.addEventListener("pointermove", onMove);
     return () => {
       cancelAnimationFrame(frame);
       cancelAnimationFrame(leanFrame);
       window.clearTimeout(formed);
+      unrest();
+      window.removeEventListener("keydown", onKey);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
       root.removeEventListener("focusin", onFocus);
@@ -208,6 +254,7 @@ const Corridor = ({ posts, chapter }) => {
       ref={rootRef}
       data-world={live ? "corridor" : "quiet"}
       data-chapter={chapter}
+      data-scroll-pace={live ? "0.9" : undefined}
       style={{ "--n": Math.max(1, count) }}
     >
       <div className="ybz-wr__pin">

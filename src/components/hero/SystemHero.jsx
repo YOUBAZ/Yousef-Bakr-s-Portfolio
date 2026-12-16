@@ -10,7 +10,8 @@ import { scrollToY } from "../../utils/scroll";
  * the copy scrolls past it: first the page's claim, then one stop per
  * decision. Scroll position drives the camera, so the reader moves through
  * the system at their own speed; nothing plays on a timer and nothing takes
- * over the scroll.
+ * over the scroll. The wheel is only paced here (`data-scroll-pace`,
+ * utils/scroll.js), so the camera cannot be thrown past a stop unseen.
  *
  * The copy is ordinary flow content and is complete without the model. With
  * no WebGL the model is replaced by the case study's own diagram, and under
@@ -140,7 +141,7 @@ const SystemHero = ({ children, system, stops }) => {
   const names = ["Overview", ...stops.map((stop) => stop.label)];
 
   return (
-    <section className="ybz-hero" data-mode={mode}>
+    <section className="ybz-hero" data-mode={mode} data-scroll-pace="1.1">
       <div ref={stageRef} className="ybz-hero__stage">
         <div className="ybz-hero__frame">
           <div ref={anchorRef} className="ybz-hero__anchor" />

@@ -5,7 +5,7 @@ import CoverImage from "../ui/CoverImage";
 import StackLine from "../ui/StackLine";
 import TextLink from "../ui/TextLink";
 import { fresh } from "../../config/brand";
-import { prefersReducedMotion } from "../../utils/scroll";
+import { addRest, prefersReducedMotion } from "../../utils/scroll";
 import { link } from "../world/link.js";
 
 /**
@@ -28,6 +28,12 @@ import { link } from "../world/link.js";
  *   drag          turns it by hand, with a little inertia
  *   click a card  brings it to the front and opens it
  *   ← →           step through the open cards;  Esc closes
+ *
+ * The wheel is paced across the whole stage (`data-scroll-pace`), so neither
+ * movement can be thrown past unseen, and the way in is one move: a reader who
+ * lets go part of the way through it is carried on to its end, forwards to
+ * the globe or back to the claim, whichever way they were going
+ * (utils/scroll.js).
  *
  * Under reduced motion nothing turns or flies on its own; the cross-fade,
  * drag, click and keys remain.
@@ -204,6 +210,26 @@ const OrbitWorks = ({ items, eyebrow, title, more, intro }) => {
       window.removeEventListener("resize", onScroll);
     };
   }, []);
+
+  /* The way in is never left half made: between the claim and the globe the
+     page is carried on to whichever of the two the reader was heading for. */
+  useEffect(
+    () =>
+      addRest((y, way) => {
+        const section = sectionRef.current;
+        const stage = stageRef.current;
+        if (!section || !stage) return null;
+        const span = WAY_IN * window.innerHeight;
+        if (section.offsetHeight - stage.offsetHeight <= span) return null;
+        const start =
+          section.getBoundingClientRect().top + window.scrollY - HEADER;
+        const p = (y - start) / span;
+        if (p <= 0.03 || p >= 0.995) return null;
+        const to = way < 0 ? start : start + span;
+        return { y: to, base: 0.4, per: 1.3 / span };
+      }),
+    []
+  );
 
   /* The frame loop: turn, fade the far side, name the card in front. */
   useEffect(() => {
@@ -439,6 +465,7 @@ const OrbitWorks = ({ items, eyebrow, title, more, intro }) => {
       className="ybz-orbit"
       data-world="kv"
       data-chapter="Intro"
+      data-scroll-pace="0.85"
       data-open={open !== null ? "true" : undefined}
     >
       {/* Where the world's Y is on its way to the globe's core: World reads
