@@ -12,6 +12,10 @@ import { prefersReducedMotion, scrollToY } from "../../utils/scroll";
  *   strip     vertical scroll moves the row of other work sideways
  *   window    the Merge Y opens onto the picture until it fills the frame
  *
+ * The strip and the window are moved by scroll alone, so the wheel is paced
+ * across them (`data-scroll-pace`, utils/scroll.js): neither can be thrown
+ * past unseen. The reading above them scrolls as any page does.
+ *
  * Under prefers-reduced-motion nothing starts: the page is the static layout
  * in index.css, complete and in reading order.
  */
@@ -79,6 +83,8 @@ export const startCaseMotion = (root) => {
     const pinned = window.innerWidth >= PIN_FROM && room > 0;
     travel = pinned ? room : 0;
     more.toggleAttribute("data-pinned", pinned);
+    if (pinned) more.dataset.scrollPace = "1.2";
+    else delete more.dataset.scrollPace;
     more.style.height = pinned ? `${pin.offsetHeight + travel}px` : "";
     if (!pinned) track.style.transform = "";
   };
@@ -162,6 +168,7 @@ export const startCaseMotion = (root) => {
   track?.addEventListener("focusin", onFocus);
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", onResize);
+  if (close) close.dataset.scrollPace = "0.85";
   measure();
   update();
 
@@ -169,12 +176,14 @@ export const startCaseMotion = (root) => {
     cancelAnimationFrame(frame);
     observer.disconnect();
     resizer.disconnect();
+    if (close) delete close.dataset.scrollPace;
     track?.removeEventListener("focusin", onFocus);
     window.removeEventListener("scroll", onScroll);
     window.removeEventListener("resize", onResize);
     delete root.dataset.live;
     if (more) {
       more.removeAttribute("data-pinned");
+      delete more.dataset.scrollPace;
       more.style.height = "";
     }
     if (track) track.style.transform = "";
